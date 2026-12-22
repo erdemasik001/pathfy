@@ -10,7 +10,7 @@
  *   GET  /explain/:code
  *   GET  /health · /metrics
  *
- * Explorer (HTML): /  ·  /quotes/:id  ·  /receipts/:txHash  ·  /search?q=
+ * Explorer (HTML): /  ·  POST /check (the form)  ·  /quotes/:id  ·  /receipts/:txHash  ·  /search?q=
  */
 import Fastify, { type FastifyInstance } from "fastify";
 import { AssetParseError, parseAsset } from "../assets.js";
@@ -25,6 +25,7 @@ import { submitQuotedTx } from "../settle/submit.js";
 import { SettleRefused } from "../settle/transaction.js";
 import type { Store } from "../store/db.js";
 import * as pages from "../explorer/pages.js";
+import { loadAssets } from "../explorer/theme.js";
 import { Metrics, gauge } from "./metrics.js";
 import type { PreflightRequest } from "../preflight/types.js";
 
@@ -59,6 +60,15 @@ const quoteBody = {
   },
 } as const;
 
+/** What to tell someone using the form, by the field that failed validation. */
+const FIELD_HELP: Record<string, string> = {
+  network: "Choose mainnet or testnet.",
+  from: "The sender must be a Stellar account: G followed by 55 letters and digits.",
+  to: "The recipient must be a Stellar account: G followed by 55 letters and digits.",
+  destAmount: "The amount must be a number with at most 7 decimals, such as 1000 or 12.5.",
+  sendAmount: "The amount must be a number with at most 7 decimals, such as 1000 or 12.5.",
+};
+
 const settleBody = {
   type: "object",
   required: ["quoteId", "xdr"],
@@ -87,6 +97,11 @@ export function buildApp(deps: AppDeps): { app: FastifyInstance; metrics: Metric
     return c;
   };
 
+  const shell = (): pages.Shell => {
+    const c = store.counts();
+    return { receipts: Object.values(c.receiptsByResult).reduce((a, b) => a + b, 0), bound: c.receiptsMemoMatch };
+  };
+
   app.addHook("onResponse", async (req, reply) => {
     metrics.http.inc({ route: req.routeOptions.url ?? "unmatched", method: req.method, status: String(reply.statusCode) });
   });
@@ -96,14 +111,13 @@ export function buildApp(deps: AppDeps): { app: FastifyInstance; metrics: Metric
     const status = e instanceof HttpError ? e.statusCode : e.validation ? 400 : (e.statusCode ?? 500);
     if (status >= 500) req.log.error(err);
     const body = { error: status >= 500 && !(e instanceof HttpError) ? "internal error" : e.message, ...(e instanceof HttpError ? e.extra : {}) };
-    if (wantsHtml(req.headers.accept, req.url)) return reply.status(status).type("text/html").send(pages.errorPage(status, body.error));
+    if (wantsHtml(req.headers.accept, req.url)) return reply.status(status).type("text/html").send(pages.errorPage(status, body.error, shell()));
     return reply.status(status).send(body);
   });
 
   // ---------------- API ----------------
 
-  app.post("/quote", { schema: { body: quoteBody } }, async (req, reply) => {
-    const b = req.body as Record<string, string>;
+  async function issueQuote(b: Record<string, string>): Promise<Quote> {
     const forbidden = FORBIDDEN.filter((k) => k in b);
     if (forbidden.length)
       throw new HttpError(400, `${forbidden.join(", ")} cannot be supplied: Pathfy derives the path and the bound from the ledger`, { forbidden });
@@ -138,8 +152,10 @@ export function buildApp(deps: AppDeps): { app: FastifyInstance; metrics: Metric
     store.saveQuote(q);
     metrics.quotes.inc({ verdict: q.verdict });
     for (const c of q.checks) if (c.status === "FAIL") metrics.preflightFailures.inc({ code: c.maps_to });
-    return reply.status(201).send(q);
-  });
+    return q;
+  }
+
+  app.post("/quote", { schema: { body: quoteBody } }, async (req, reply) => reply.status(201).send(await issueQuote(req.body as Record<string, string>)));
 
   app.get("/quote/:id", async (req) => {
     const { id } = req.params as { id: string };
@@ -266,10 +282,44 @@ export function buildApp(deps: AppDeps): { app: FastifyInstance; metrics: Metric
 
   // ---------------- Explorer ----------------
 
-  app.get("/", async (_req, reply) => {
-    const receipts = store.listReceipts(10);
-    const quotes = store.listQuotes(10);
-    return reply.type("text/html").send(pages.home(corridorView(), quotes, receipts));
+  const assets = loadAssets();
+  app.get("/assets/:dir/:file", async (req, reply) => {
+    const { dir, file } = req.params as { dir: string; file: string };
+    const a = assets.get(`${dir}/${file}`);
+    if (!a) throw new HttpError(404, "no such file");
+    return reply.header("cache-control", "public, max-age=3600").type(a.type).send(a.body);
+  });
+
+  const homePage = (form: { values?: pages.FormValues; error?: string } = {}) => {
+    const receipts = store.listReceipts(50).map((r) => ({ ...r, quote: store.getQuote(r.receipt.quoteId) }));
+    const networks = (["mainnet", "testnet"] as Network[]).filter((n) => clients[n]);
+    return pages.home(corridorView(), store.listQuotes(10), receipts, shell(), { networks, ...form });
+  };
+
+  app.get("/", async (_req, reply) => reply.type("text/html").send(homePage()));
+
+  // The explorer's form: same rules as POST /quote, answered with a page. It takes no key and signs nothing.
+  app.addContentTypeParser("application/x-www-form-urlencoded", { parseAs: "string" }, (_req, body, done) => done(null, Object.fromEntries(new URLSearchParams(body as string))));
+  app.post("/check", async (req, reply) => {
+    const f = (req.body ?? {}) as pages.FormValues;
+    const t = (k: keyof pages.FormValues) => String(f[k] ?? "").trim();
+    const body: Record<string, string> = {
+      network: t("network"),
+      from: t("from"),
+      to: t("to"),
+      sourceAsset: t("sourceAsset") || "native",
+      destAsset: t("destAsset"),
+      [t("mode") === "send" ? "sendAmount" : "destAmount"]: t("amount").replace(/,/g, ""),
+    };
+    const refuse = (error: string) => reply.status(400).type("text/html").send(homePage({ values: f, error }));
+    const validate = req.compileValidationSchema(quoteBody);
+    if (!validate(body)) return refuse(FIELD_HELP[validate.errors?.[0]?.instancePath?.slice(1) ?? ""] ?? "Fill in every field.");
+    try {
+      return reply.redirect(`/quotes/${(await issueQuote(body)).id}`, 303);
+    } catch (e) {
+      if (e instanceof HttpError && e.statusCode === 400) return refuse(e.message);
+      throw e;
+    }
   });
 
   app.get("/quotes/:id", async (req, reply) => {
@@ -279,13 +329,13 @@ export function buildApp(deps: AppDeps): { app: FastifyInstance; metrics: Metric
     // While the quote can still be signed, show whether its bound holds right now.
     let live: WatchResult | null = null;
     if (Date.parse(q.validUntil) > Date.now()) live = await watchQuote(client(q.network), q).catch(() => null);
-    return reply.type("text/html").send(pages.quotePage(q, store.receiptsForQuote(id), live));
+    return reply.type("text/html").send(pages.quotePage(q, store.receiptsForQuote(id), live, shell()));
   });
 
   app.get("/receipts/:txHash", async (req, reply) => {
     const { receipt, network } = await resolveReceipt((req.params as { txHash: string }).txHash);
     const q = store.getQuote(receipt.quoteId)!;
-    return reply.type("text/html").send(pages.receiptPage(receipt, q, network));
+    return reply.type("text/html").send(pages.receiptPage(receipt, q, network, shell()));
   });
 
   app.get("/search", async (req, reply) => {
@@ -303,5 +353,5 @@ export function buildApp(deps: AppDeps): { app: FastifyInstance; metrics: Metric
 }
 
 function wantsHtml(accept: string | undefined, url: string): boolean {
-  return /^\/(quotes|receipts|search)\b|^\/$/.test(url) || (!!accept && accept.includes("text/html") && !accept.includes("application/json"));
+  return /^\/(quotes|receipts|search|check)\b|^\/$/.test(url) || (!!accept && accept.includes("text/html") && !accept.includes("application/json"));
 }

@@ -248,6 +248,35 @@ describe("explorer", () => {
     expect(bad.headers["content-type"]).toContain("text/html");
   });
 
+  it("the form issues a quote with the same rules as POST /quote and redirects to it", async () => {
+    const { app: a } = app();
+    const post = (f: Record<string, string>) =>
+      a.inject({ method: "POST", url: "/check", headers: { "content-type": "application/x-www-form-urlencoded" }, payload: new URLSearchParams(f).toString() });
+    const form = { network: "testnet", from: SRC, to: DST, sourceAsset: "XLM", destAsset: `USDC:${ISSUER}`, amount: "10", mode: "receive" };
+    const ok = await post(form);
+    expect(ok.statusCode).toBe(303);
+    const id = String(ok.headers.location).replace("/quotes/", "");
+    expect(store.getQuote(id)).toMatchObject({ verdict: "WILL_SETTLE", destAmount: "10", sendMax: "90.2250000" });
+    // The bound cannot be set through the form either: unknown fields are dropped.
+    const again = await post({ ...form, sendMax: "1" });
+    expect(store.getQuote(String(again.headers.location).replace("/quotes/", ""))?.sendMax).toBe("90.2250000");
+
+    const bad = await post({ ...form, from: '"><script>x' });
+    expect(bad.statusCode).toBe(400);
+    expect(bad.body).toContain("The sender must be a Stellar account");
+    expect(bad.body).not.toContain("<script>x");
+    expect((await post({ ...form, destAsset: "USDC" })).body).toContain("CODE:ISSUER");
+  });
+
+  it("serves only the listed static files", async () => {
+    const { app: a } = app();
+    const svg = await a.inject({ url: "/assets/icons/home.svg" });
+    expect(svg.statusCode).toBe(200);
+    expect(svg.headers["content-type"]).toContain("image/svg+xml");
+    expect((await a.inject({ url: "/assets/fonts/manrope.woff2" })).statusCode).toBe(200);
+    expect((await a.inject({ url: "/assets/icons/..%2F..%2Fpackage.json" })).statusCode).toBe(404);
+  });
+
   it("escapes stored content", async () => {
     const { app: a } = app();
     const res = await a.inject({ url: "/quotes/<img src=x>" });

@@ -1,118 +1,193 @@
 /**
  * Server-rendered explorer pages. No client framework, no JS required.
  */
-import { assetName, type AssetRef } from "../assets.js";
+import { assetName, assetParam, type AssetRef } from "../assets.js";
+import { ASSETS } from "../corridors/assets.js";
 import type { CorridorRow } from "../corridors/report.js";
 import type { PreflightCheck } from "../preflight/types.js";
 import type { Quote } from "../quote/types.js";
-import type { StoredReceipt } from "../store/db.js";
-import type { Receipt } from "../receipt/verify.js";
 import type { WatchResult } from "../quote/watch.js";
+import type { Receipt } from "../receipt/verify.js";
+import type { StoredReceipt } from "../store/db.js";
+import { esc, icon, layout, type Shell } from "./theme.js";
 
-export const esc = (s: unknown): string =>
-  String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+export { esc, type Shell } from "./theme.js";
 
-const CSS = `
-:root{--bg:#fafaf9;--fg:#1c1917;--muted:#78716c;--line:#e7e5e4;--card:#fff;--ok:#15803d;--okbg:#dcfce7;--warn:#a16207;--warnbg:#fef9c3;--bad:#b91c1c;--badbg:#fee2e2;--skip:#57534e;--skipbg:#f5f5f4;--accent:#4338ca}
-*{box-sizing:border-box}body{margin:0;font:15px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--fg)}
-a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
-header{border-bottom:1px solid var(--line);background:var(--card)}
-.bar{max-width:1120px;margin:0 auto;padding:14px 24px;display:flex;gap:24px;align-items:center}
-.brand{font-weight:700;font-size:18px;color:var(--fg)}.brand span{color:var(--muted);font-weight:400;font-size:14px;margin-left:8px}
-form.search{margin-left:auto;display:flex;gap:8px}form.search input{width:420px;max-width:50vw;padding:7px 10px;border:1px solid var(--line);border-radius:6px;font:13px ui-monospace,monospace}
-form.search button{padding:7px 14px;border:0;border-radius:6px;background:var(--fg);color:#fff;cursor:pointer}
-main{max-width:1120px;margin:0 auto;padding:28px 24px 64px}
-h1{font-size:24px;margin:0 0 4px}h2{font-size:16px;margin:32px 0 10px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
-.sub{color:var(--muted);margin:0 0 20px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px 20px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
-.kv dt{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}.kv dd{margin:2px 0 12px;font-variant-numeric:tabular-nums}
-table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
-th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em;background:#f5f5f4}
-tr:last-child td{border-bottom:0}td.num{text-align:right;font-variant-numeric:tabular-nums}
-.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;word-break:break-all}
-.pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
-.PASS,.WILL_SETTLE,.DEEP,.yes{background:var(--okbg);color:var(--ok)}.WARN,.AT_RISK,.ADEQUATE{background:var(--warnbg);color:var(--warn)}
-.FAIL,.WILL_FAIL,.THIN,.no,.NO_PATH{background:var(--badbg);color:var(--bad)}.SKIPPED{background:var(--skipbg);color:var(--skip)}
-.big{font-size:15px;padding:4px 12px}
-.remedy{color:var(--muted);font-size:13px;margin-top:4px}
-.chain{font-size:17px;font-weight:600}.arrow{color:var(--muted);margin:0 5px;font-weight:400}
-.split{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:800px){.split{grid-template-columns:1fr}}
-.proof{border-left:4px solid var(--ok)}.proof.badproof{border-left-color:var(--bad)}
-.heat td.cell{text-align:center}.heat td.cell .pill{min-width:92px}
-details{margin-top:12px}summary{cursor:pointer;color:var(--muted)}pre{background:#1c1917;color:#e7e5e4;padding:14px;border-radius:8px;overflow:auto;font-size:12px}
-.empty{color:var(--muted);font-style:italic}
-footer{color:var(--muted);font-size:12px;text-align:center;padding:24px}
-`;
-
-function layout(title: string, body: string): string {
-  return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${esc(title)} · Pathfy</title><style>${CSS}</style></head><body>
-<header><div class="bar"><a class="brand" href="/">Pathfy<span>settlement proofs for Stellar path payments</span></a>
-<form class="search" action="/search"><input name="q" placeholder="transaction hash, quote hash or q_… id" aria-label="search"><button>Look up</button></form></div></header>
-<main>${body}</main><footer>Pathfy · classic Stellar rails, no contracts · quotes are bound to transactions with MEMO_HASH</footer></body></html>`;
-}
-
-const pill = (s: string, extra = "") => `<span class="pill ${esc(s)} ${extra}">${esc(s.replace(/_/g, " "))}</span>`;
+const pill = (s: string) => `<span class="pill ${esc(s)}">${esc(s.replace(/_/g, " "))}</span>`;
 
 const chain = (src: AssetRef, path: Array<{ asset: AssetRef }>, dst: AssetRef) =>
-  [src, ...path.map((h) => h.asset), dst].map((a) => esc(assetName(a))).join(`<span class="arrow">→</span>`);
+  `<span class="chain">${[src, ...path.map((h) => h.asset), dst].map((a) => esc(assetName(a))).join("<i>→</i>")}</span>`;
 
-function explorerTx(network: string, hash: string): string {
-  const net = network === "mainnet" ? "public" : "testnet";
-  return `https://stellar.expert/explorer/${net}/tx/${hash}`;
+const chainsOf = (q: Quote) =>
+  q.legs?.length ? q.legs.map((l) => chain(q.source.asset, l.path, q.destination.asset)).join(' <span class="muted">+</span> ') : chain(q.source.asset, q.path, q.destination.asset);
+
+/** "21 Dec 2026, 22:14 UTC" */
+function when(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  const p = Object.fromEntries(
+    new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "UTC" })
+      .formatToParts(d)
+      .map((x) => [x.type, x.value]),
+  );
+  return `${p.day} ${p.month} ${p.year}, ${p.hour}:${p.minute} UTC`;
 }
 
-export function errorPage(status: number, message: string): string {
-  return layout(`Error ${status}`, `<h1>${status}</h1><p class="sub">${esc(message)}</p><p><a href="/">← back</a></p>`);
+/** Drop trailing zeros and group thousands: "1000.5000000" → "1,000.5". */
+function amt(s: string | number | null | undefined): string {
+  if (s === null || s === undefined || s === "") return "—";
+  const [i, f = ""] = String(s).split(".");
+  const frac = f.replace(/0+$/, "");
+  return i!.replace(/\B(?=(\d{3})+$)/g, ",") + (frac ? `.${frac}` : "");
+}
+
+const shortCode = (c: string) => c.replace(/^PATH_PAYMENT_STRICT_(RECEIVE|SEND)_/, "");
+const shortHash = (h: string) => `${h.slice(0, 8)}…${h.slice(-6)}`;
+
+function explorerTx(network: string, hash: string): string {
+  return `https://stellar.expert/explorer/${network === "mainnet" ? "public" : "testnet"}/tx/${hash}`;
+}
+
+export function errorPage(status: number, message: string, shell: Shell): string {
+  const title = status === 404 ? "Not found" : status >= 500 ? "Something went wrong" : "That did not work";
+  return layout(`Error ${status}`, `<h1>${title}</h1><p class="lead">${esc(message)}</p><p style="margin-top:20px"><a href="/">Back to the start</a></p>`, shell);
 }
 
 // ---------------- home ----------------
 
+export type FormValues = Partial<Record<"network" | "from" | "to" | "sourceAsset" | "destAsset" | "amount" | "mode", string>>;
+
+const USDC = assetParam(ASSETS.USDC);
+const BTC = assetParam(ASSETS.BTC);
+const USDC_HOLDER = "GA2226DVH7XAGTRL7LELZ35V5QEAJDVQZLZOEKEIMXBGHB3CB5FCYYPH";
+
+/** One-click checks. The mainnet accounts are public issuers and a holder, and are only read. */
+const EXAMPLES: Array<{ label: string; values: Required<FormValues> }> = [
+  {
+    label: "XLM to 1,000 USDC",
+    values: { network: "mainnet", from: ASSETS.USDC.type === "native" ? "" : ASSETS.USDC.issuer, to: USDC_HOLDER, sourceAsset: "XLM", destAsset: USDC, amount: "1000", mode: "receive" },
+  },
+  {
+    label: "BTC to 1,000 USDC, a thin market",
+    values: { network: "mainnet", from: ASSETS.BTC.type === "native" ? "" : ASSETS.BTC.issuer, to: USDC_HOLDER, sourceAsset: BTC, destAsset: USDC, amount: "1000", mode: "receive" },
+  },
+  {
+    label: "Recipient without a trustline",
+    values: {
+      network: "testnet",
+      from: "GAXQNMQ3ZEAH5OIVNKDICVVNQLK5QEWXCCJOLZGSF5X3QIPZBBGWPULU",
+      to: "GCMQUQ5SXR4HE5FCYZZQSGDCCBWISCAIRPOHVOXDRDZFDWLKQ5RTUDQ7",
+      sourceAsset: "XLM",
+      destAsset: "PFUSD:GATB3HROHIX762OY4CSQ5NZC27X2TPI2J67ARGV3NW4FE7M7UQK4LUJJ",
+      amount: "100",
+      mode: "receive",
+    },
+  },
+];
+
+function checkForm(v: FormValues, networks: string[], error?: string): string {
+  const val = (k: keyof FormValues) => esc(v[k] ?? "");
+  const network = v.network ?? networks[0];
+  const radio = (name: string, value: string, label: string, on: boolean) =>
+    `<label><input type="radio" name="${name}" value="${value}"${on ? " checked" : ""}><span>${label}</span></label>`;
+  return `<div class="card" id="check"><h1>Will this path payment settle?</h1>
+<p class="lead">Pathfy reads the ledger, runs a check for every way the payment can fail, and tells you before anything is sent. It never asks for a key.</p>
+${error ? `<p class="err" role="alert">${esc(error)}</p>` : ""}
+<form method="post" action="/check" class="check">
+<div class="field"><label for="from">Sender account</label><input class="acct" id="from" name="from" value="${val("from")}" placeholder="G…" required autocomplete="off" spellcheck="false"></div>
+<div class="field"><label for="to">Recipient account</label><input class="acct" id="to" name="to" value="${val("to")}" placeholder="G…" required autocomplete="off" spellcheck="false"></div>
+<div class="field"><label for="sourceAsset">Sender pays in</label><input id="sourceAsset" name="sourceAsset" value="${esc(v.sourceAsset ?? "XLM")}" list="assets" placeholder="XLM or CODE:ISSUER" autocomplete="off" spellcheck="false"></div>
+<div class="field"><label for="destAsset">Recipient gets</label><input id="destAsset" name="destAsset" value="${val("destAsset")}" list="assets" placeholder="XLM or CODE:ISSUER" required autocomplete="off" spellcheck="false"></div>
+<div class="field"><label for="amount">Amount</label><input id="amount" name="amount" value="${val("amount")}" inputmode="decimal" placeholder="1000" required autocomplete="off"></div>
+<fieldset class="field"><legend>The amount is what</legend><div class="seg">${radio("mode", "receive", "the recipient gets", v.mode !== "send")}${radio("mode", "send", "the sender spends", v.mode === "send")}</div></fieldset>
+<fieldset class="field"><legend>Network</legend><div class="seg">${networks.map((n) => radio("network", esc(n), n === "mainnet" ? "Mainnet" : "Testnet", n === network)).join("")}</div></fieldset>
+<div class="go"><button class="btn">Check payment</button></div>
+<datalist id="assets">${Object.entries(ASSETS)
+    .map(([code, a]) => `<option value="${esc(a.type === "native" ? "XLM" : assetParam(a))}">${esc(code)}</option>`)
+    .join("")}</datalist></form>
+<div class="tries"><span class="muted small">Or try one:</span>${EXAMPLES.filter((e) => networks.includes(e.values.network))
+    .map(
+      (e) =>
+        `<form method="post" action="/check">${Object.entries(e.values)
+          .map(([k, x]) => `<input type="hidden" name="${k}" value="${esc(x)}">`)
+          .join("")}<button class="try">${esc(e.label)}</button></form>`,
+    )
+    .join("")}</div></div>`;
+}
+
+/** Up to four receipts that each show something different. */
+function proofCards(items: Array<StoredReceipt & { quote: Quote | null }>): string {
+  type Item = (typeof items)[number] & { quote: Quote };
+  const all = items.filter((i): i is Item => i.quote !== null);
+  const warned = (i: Item) => !i.receipt.successful && i.quote.checks.find((c) => c.id === i.receipt.explanation.preventedBy)?.status === "FAIL";
+  const kinds: Array<[string, Item | undefined]> = [
+    ["Settled from its quote", all.find((i) => i.receipt.successful && !i.quote.legs && !i.quote.memo && i.quote.mode === "strict_receive")],
+    ["Failure called in advance", all.find(warned)],
+    ["Split around the payer's own offer", all.find((i) => i.receipt.successful && i.quote.legs)],
+    ["Exchange deposit with its own memo", all.find((i) => i.receipt.successful && i.quote.memo)],
+  ];
+  const cards = kinds.filter((k): k is [string, Item] => !!k[1]);
+  if (!cards.length) return "";
+  return `<section class="sec"><h2>Proven on chain</h2><div class="proofs">${cards
+    .map(([title, { receipt: r, quote: q }]) => {
+      const dst = esc(assetName(q.destination.asset));
+      return `<a href="/receipts/${esc(r.txHash)}"><h3>${esc(title)}</h3>
+<div class="kv"><span>${r.successful ? "Delivered" : "Amount"}</span><span>${esc(amt(r.successful ? r.actualDestAmount : (q.destAmount ?? q.sendAmount)))} ${dst}</span></div>
+<div class="kv"><span>Pathfy said</span><span>${pill(q.verdict)}</span></div>
+<div class="kv"><span>Chain said</span><span class="${r.successful ? "up" : "down"}">${r.successful ? "Success" : esc(shortCode(r.resultCode).replace(/_/g, " "))}${icon(r.successful ? "arrow-up" : "arrow-down", 20)}</span></div></a>`;
+    })
+    .join("")}</div></section>`;
+}
+
 export function home(
   view: { rounds: Array<{ round: number; startedAt: string; ledger: number }>; corridors: CorridorRow[] },
   quotes: Quote[],
-  receipts: StoredReceipt[],
+  receipts: Array<StoredReceipt & { quote: Quote | null }>,
+  shell: Shell,
+  form: { networks: string[]; values?: FormValues; error?: string },
 ): string {
   const sizes = [...new Set(view.corridors.map((r) => r.levelUsd))].sort((a, b) => a - b);
   const pairs = [...new Set(view.corridors.map((r) => r.pair))];
   const cell = (pair: string, size: number) => {
     const r = view.corridors.find((x) => x.pair === pair && x.levelUsd === size);
     if (!r) return `<td class="cell">—</td>`;
-    const h = r.minHeadroom == null ? "" : r.minHeadroom >= 1000 ? "≥1000×" : `${r.minHeadroom.toFixed(2)}×`;
-    return `<td class="cell">${pill(r.worstVerdict)}<div class="remedy">${esc(h)} · ${esc(r.hops.join("/"))} hop</div></td>`;
+    const h = r.minHeadroom == null ? "" : r.minHeadroom >= 1000 ? "over 1,000×" : `${r.minHeadroom < 10 ? r.minHeadroom.toFixed(1) : Math.round(r.minHeadroom)}×`;
+    return `<td class="cell">${pill(r.worstVerdict)}<div>${esc(h)}</div></td>`;
   };
   const heat = view.corridors.length
-    ? `<table class="heat"><tr><th>Corridor (mainnet)</th>${sizes.map((s) => `<th style="text-align:center">USD ${s.toLocaleString("en-US")}</th>`).join("")}</tr>
-${pairs.map((p) => `<tr><td><b>${esc(p.replace("->", " → "))}</b></td>${sizes.map((s) => cell(p, s)).join("")}</tr>`).join("\n")}</table>
-<p class="remedy">Worst verdict across ${view.rounds.length} round(s) (ledgers ${esc(view.rounds.map((r) => r.ledger).join(", "))}). Headroom = depth within 2% of the best price on the thinnest hop ÷ amount needed. DEEP ≥ 5×, ADEQUATE ≥ 1.5×.</p>`
-    : `<p class="empty">No corridor measurements loaded.</p>`;
+    ? `<div class="scroll"><table class="heat"><thead><tr><th>Corridor</th>${sizes.map((s) => `<th class="cell">$${s.toLocaleString("en-US")}</th>`).join("")}</tr></thead>
+<tbody>${pairs.map((p) => `<tr><td><b>${esc(p.replace("->", " → "))}</b></td>${sizes.map((s) => cell(p, s)).join("")}</tr>`).join("\n")}</tbody></table></div>
+<p class="note">The multiple is how much liquidity sits within 2% of the best price on the thinnest hop, compared with what the payment needs. DEEP is 5× or more, ADEQUATE 1.5× or more. Worst result of ${view.rounds.length} mainnet round${view.rounds.length === 1 ? "" : "s"}${view.rounds.length ? `, last measured ${esc(when(view.rounds.at(-1)!.startedAt))}` : ""}.</p>`
+    : `<p class="muted">No corridor measurements loaded.</p>`;
 
   const rlist = receipts.length
-    ? `<table><tr><th>Transaction</th><th>Result</th><th>Bound to its quote</th><th>Network</th></tr>${receipts
+    ? `<ul class="watch">${receipts
+        .slice(0, 8)
         .map(
           ({ receipt: r, network }) =>
-            `<tr><td class="mono"><a href="/receipts/${esc(r.txHash)}">${esc(r.txHash.slice(0, 16))}…</a></td><td>${pill(r.successful ? "PASS" : "FAIL")} <span class="mono">${esc(r.resultCode.replace(/^PATH_PAYMENT_STRICT_(RECEIVE|SEND)_/, ""))}</span></td><td>${pill(r.memoMatches && r.txMatchesQuote ? "yes" : "no")} <span class="remedy">${r.binding === "QUOTE_RECORD" ? "record" : "MEMO_HASH"}</span></td><td>${esc(network)}</td></tr>`,
+            `<li><a href="/receipts/${esc(r.txHash)}"><span class="dot ${r.successful ? "yes" : "no"}">${icon(r.successful ? "arrow-up" : "arrow-down", 22)}</span><span><b class="mono">${esc(shortHash(r.txHash))}</b><small>ledger ${esc(r.ledger)}</small></span><span class="r"><b class="${r.successful ? "up" : "down"}">${esc(r.successful ? "Success" : shortCode(r.resultCode).replace(/_/g, " "))}</b><small>${r.memoMatches && r.txMatchesQuote ? "matches its quote" : "does not match"}</small></span></a></li>`,
         )
-        .join("")}</table>`
-    : `<p class="empty">No receipts yet.</p>`;
+        .join("")}</ul>`
+    : `<p class="muted">No receipts yet. Settle a quote and it shows up here.</p>`;
 
   const qlist = quotes.length
-    ? `<table><tr><th>Quote</th><th>Corridor</th><th>Amount</th><th>Verdict</th><th>Network</th></tr>${quotes
+    ? `<table class="stack"><thead><tr><th>Quote</th><th>Path</th><th class="num">Amount</th><th>Verdict</th><th>Network</th></tr></thead><tbody>${quotes
         .map(
           (q) =>
-            `<tr><td class="mono"><a href="/quotes/${esc(q.id)}">${esc(q.id)}</a></td><td>${chain(q.source.asset, q.path, q.destination.asset)}</td><td class="num">${esc(q.destAmount ?? q.sendAmount)}</td><td>${pill(q.verdict)}</td><td>${esc(q.network)}</td></tr>`,
+            `<tr><td class="mono"><a href="/quotes/${esc(q.id)}">${esc(q.id)}</a></td><td>${chainsOf(q)}</td><td class="num">${esc(q.destAmount ? `${amt(q.destAmount)} ${assetName(q.destination.asset)}` : `${amt(q.sendAmount)} ${assetName(q.source.asset)}`)}</td><td>${pill(q.verdict)}</td><td>${esc(q.network)}</td></tr>`,
         )
-        .join("")}</table>`
-    : `<p class="empty">No quotes yet.</p>`;
+        .join("")}</tbody></table>`
+    : `<p class="muted">No quotes yet.</p>`;
 
   return layout(
-    "Explorer",
-    `<h1>Will this path payment settle?</h1>
-<p class="sub">Pathfy checks all 13 path payment result codes against the ledger before a payment is sent, bounds it by measured depth, and binds the quote to the transaction with MEMO_HASH.</p>
-<h2>Corridor depth map</h2>${heat}
-<h2>Recent receipts</h2>${rlist}
-<h2>Recent quotes</h2>${qlist}`,
+    "Check a payment",
+    `${checkForm(form.values ?? {}, form.networks, form.error)}
+${proofCards(receipts)}
+<div class="two sec"><section class="card" id="corridors"><div class="head"><h2>Corridor depth map</h2></div>${heat}</section>
+<section class="card" id="receipts"><h2>Recent receipts</h2>${rlist}</section></div>
+<section class="card sec" id="quotes"><div class="head"><h2>Recent quotes</h2></div>${qlist}</section>`,
+    shell,
+    true,
   );
 }
 
@@ -120,145 +195,158 @@ ${pairs.map((p) => `<tr><td><b>${esc(p.replace("->", " → "))}</b></td>${sizes.
 
 function checksTable(checks: PreflightCheck[], mode: string): string {
   const prefix = mode === "strict_receive" ? "PATH_PAYMENT_STRICT_RECEIVE_" : "PATH_PAYMENT_STRICT_SEND_";
-  return `<table><tr><th style="width:110px">Status</th><th style="width:230px">Check</th><th>Evidence read from the ledger</th></tr>
-${checks
+  const rank: Record<string, number> = { FAIL: 0, WARN: 1, PASS: 2, SKIPPED: 3 };
+  const sorted = [...checks].sort((a, b) => (rank[a.status] ?? 9) - (rank[b.status] ?? 9));
+  return `<table class="stack"><thead><tr><th>Status</th><th>Check</th><th>What the ledger says</th></tr></thead><tbody>
+${sorted
   .map(
-    (c) => `<tr><td>${pill(c.status)}</td><td><b>${esc(c.id)}</b><div class="mono remedy">${esc(c.maps_to.startsWith("SEP") ? c.maps_to : prefix + c.maps_to)}</div></td>
-<td>${esc(c.evidence)}${c.remedy && c.status !== "PASS" ? `<div class="remedy">→ ${esc(c.remedy)}</div>` : ""}</td></tr>`,
+    (c) => `<tr><td>${pill(c.status)}</td><td><b>${esc(c.id)}</b><div class="code">${esc(c.maps_to.startsWith("SEP") ? c.maps_to : prefix + c.maps_to)}</div></td>
+<td style="overflow-wrap:anywhere">${esc(c.evidence)}${c.remedy && c.status !== "PASS" ? `<div class="fixrow">${esc(c.remedy)}</div>` : ""}</td></tr>`,
   )
-  .join("\n")}</table>`;
+  .join("\n")}</tbody></table>`;
 }
 
 function liveSection(w: WatchResult | null, q: Quote): string {
   if (!w) return "";
   const cls = w.status === "HOLDS" ? "PASS" : w.status === "AT_RISK" ? "WARN" : "FAIL";
   const receive = q.mode === "strict_receive";
-  return `<h2>Live depth check · ${esc(w.secondsLeft)} s left</h2><div class="card"><p>${pill(cls)} <b>${esc(w.status.replace("_", " "))}</b> — ${esc(w.message)}</p>
-<table><tr><th>Path</th><th class="num">Quoted</th><th class="num">Now (ledger ${esc(w.ledger)})</th><th class="num">${receive ? "sendMax" : "destMin"}</th><th class="num">Allowance used</th><th>Depth now</th></tr>${w.legs
+  return `<section class="card sec"><div class="head"><h2>Does it still hold?</h2><span class="muted">${esc(w.secondsLeft)} s left</span></div>
+<p><span class="pill ${cls}">${esc(w.status.replace("_", " "))}</span> ${esc(w.message)}</p>
+<div class="scroll"><table><thead><tr><th>Path</th><th class="num">Quoted</th><th class="num">Now</th><th class="num">${receive ? "sendMax" : "destMin"}</th><th class="num">Allowance used</th><th>Depth now</th></tr></thead><tbody>${w.legs
     .map(
       (l) =>
-        `<tr><td>${chain(q.source.asset, l.path, q.destination.asset)}</td><td class="num">${esc(l.quoted)}</td><td class="num">${esc(l.current ?? "—")}${l.priceSource === "book-walk" ? ' <span class="remedy">book walk</span>' : ""}</td><td class="num">${esc(l.bound)}</td><td class="num">${l.allowanceUsed === null ? "—" : `${Math.round(l.allowanceUsed * 100)}%`}</td><td>${pill(l.depthVerdict)} ${esc(l.headroomRatio)}×</td></tr>`,
+        `<tr><td>${chain(q.source.asset, l.path, q.destination.asset)}</td><td class="num">${esc(amt(l.quoted))}</td><td class="num">${esc(amt(l.current))}${l.priceSource === "book-walk" ? ' <span class="muted small">book walk</span>' : ""}</td><td class="num">${esc(amt(l.bound))}</td><td class="num">${l.allowanceUsed === null ? "—" : `${Math.round(l.allowanceUsed * 100)}%`}</td><td>${pill(l.depthVerdict)} ${esc(l.headroomRatio)}×</td></tr>`,
     )
-    .join("")}</table><p class="remedy">Re-priced against the current ledger each time this page loads, until the quote expires. API: <code>GET /quote/${esc(q.id)}/watch</code>.</p></div>`;
+    .join("")}</tbody></table></div><p class="note">Priced again at ledger ${esc(w.ledger)}. Reload the page to check again while the quote is open.</p></section>`;
 }
 
-export function quotePage(q: Quote, receipts: Receipt[], live: WatchResult | null = null): string {
+/** The verdict in one sentence, with the check that decided it. */
+function verdictHero(q: Quote): string {
+  const decisive = q.checks.find((c) => c.status === (q.verdict === "WILL_FAIL" ? "FAIL" : "WARN"));
+  const line =
+    q.verdict === "WILL_SETTLE" ? "This payment will settle" : q.verdict === "AT_RISK" ? "This payment can settle, but not safely" : "This payment would fail";
+  const passed = q.checks.filter((c) => c.status === "PASS").length;
+  const body = decisive
+    ? `${decisive.remedy ? `<p class="fix">${esc(decisive.remedy)}</p>` : ""}<p class="why">${esc(decisive.evidence)}</p>`
+    : `<p>All ${passed} checks pass, as long as it is sent before the quote expires and the price stays inside the bound.</p>`;
+  return `<div class="hero ${esc(q.verdict)}"><span class="state">${esc(q.verdict.replace(/_/g, " "))}</span><h1>${line}</h1>${body}</div>`;
+}
+
+export function quotePage(q: Quote, receipts: Receipt[], live: WatchResult | null, shell: Shell): string {
   const src = assetName(q.source.asset);
   const dst = assetName(q.destination.asset);
   const receive = q.mode === "strict_receive";
   const passed = q.checks.filter((c) => c.status === "PASS").length;
+  const expired = Date.parse(q.validUntil) <= Date.now();
   const alts =
     q.alternatives.length > 1
-      ? `<h2>Paths measured</h2><table><tr><th></th><th>Path</th><th class="num">Source</th><th class="num">Destination</th><th class="num">Headroom</th><th>Depth</th></tr>${q.alternatives
+      ? `<section class="card sec"><div class="head"><h2>Paths measured</h2></div><div class="scroll"><table><thead><tr><th>Path</th><th class="num">Pays ${esc(src)}</th><th class="num">Delivers ${esc(dst)}</th><th class="num">Headroom</th><th>Depth</th><th></th></tr></thead><tbody>${q.alternatives
           .map(
             (a) =>
-              `<tr><td>${a.chosen ? "▶" : ""}</td><td>${chain(q.source.asset, a.path, q.destination.asset)}</td><td class="num">${esc(a.sourceAmount)}</td><td class="num">${esc(a.destAmount)}</td><td class="num">${esc(a.headroomRatio)}×</td><td>${pill(a.depthVerdict)}</td></tr>`,
+              `<tr><td>${chain(q.source.asset, a.path, q.destination.asset)}</td><td class="num">${esc(amt(a.sourceAmount))}</td><td class="num">${esc(amt(a.destAmount))}</td><td class="num">${esc(a.headroomRatio)}×</td><td>${pill(a.depthVerdict)}</td><td>${a.chosen ? "<b>Chosen</b>" : ""}</td></tr>`,
           )
-          .join("")}</table><p class="remedy">THIN paths are skipped; among the rest Pathfy picks the lowest committed ${receive ? "sendMax" : "destMin"} after each path's own slippage.</p>`
+          .join("")}</tbody></table></div><p class="note">Pathfy skips THIN paths when it can. Among the rest it picks the ${receive ? "lowest sendMax" : "highest destMin"} after each path's own slippage.</p></section>`
       : "";
   const legsHtml = q.legs?.length
-    ? `<h2>Split into ${q.legs.length} path payments</h2><table><tr><th>Leg</th><th>Path</th><th class="num">Delivers</th><th class="num">Quoted cost</th><th class="num">sendMax</th><th>Depth</th></tr>${q.legs
+    ? `<section class="card sec"><div class="head"><h2>Split into ${q.legs.length} path payments</h2></div><div class="scroll"><table><thead><tr><th>Leg</th><th>Path</th><th class="num">Delivers</th><th class="num">Quoted cost</th><th class="num">sendMax</th><th>Depth</th></tr></thead><tbody>${q.legs
         .map(
           (l, i) =>
-            `<tr><td>${i + 1}</td><td>${chain(q.source.asset, l.path, q.destination.asset)}</td><td class="num">${esc(l.destAmount)}</td><td class="num">${esc(l.quotedSourceAmount)}</td><td class="num">${esc(l.sendMax)} <span class="remedy">+${esc(l.slippageBps)} bps</span></td><td>${pill(l.depth.verdict)} ${esc(l.depth.headroomRatio)}×</td></tr>`,
+            `<tr><td>${i + 1}</td><td>${chain(q.source.asset, l.path, q.destination.asset)}</td><td class="num">${esc(amt(l.destAmount))}</td><td class="num">${esc(amt(l.quotedSourceAmount))}</td><td class="num">${esc(amt(l.sendMax))}</td><td>${pill(l.depth.verdict)} ${esc(l.depth.headroomRatio)}×</td></tr>`,
         )
-        .join("")}</table><p class="remedy">The full amount through one path would have crossed the payer's own offer (OFFER_CROSS_SELF). Both legs are operations of one transaction, so the payment is still atomic.</p>`
+        .join("")}</tbody></table></div><p class="note">One path for the full amount would have crossed the payer's own offer (OFFER_CROSS_SELF). Both legs are in one transaction, so either both settle or neither does.</p></section>`
     : "";
   const rlist = receipts.length
-    ? `<h2>Settlements</h2><table><tr><th>Transaction</th><th>Result</th><th>Ledger</th></tr>${receipts
-        .map((r) => `<tr><td class="mono"><a href="/receipts/${esc(r.txHash)}">${esc(r.txHash)}</a></td><td>${pill(r.successful ? "PASS" : "FAIL")} ${esc(r.resultCode)}</td><td>${esc(r.ledger)}</td></tr>`)
-        .join("")}</table>`
+    ? `<section class="card sec"><h2>Payments made from this quote</h2><ul class="watch">${receipts
+        .map(
+          (r) =>
+            `<li><a href="/receipts/${esc(r.txHash)}"><span class="dot ${r.successful ? "yes" : "no"}">${icon(r.successful ? "arrow-up" : "arrow-down", 22)}</span><span><b class="mono">${esc(shortHash(r.txHash))}</b><small>ledger ${esc(r.ledger)}</small></span><span class="r"><b class="${r.successful ? "up" : "down"}">${esc(r.successful ? "Success" : shortCode(r.resultCode).replace(/_/g, " "))}</b></span></a></li>`,
+        )
+        .join("")}</ul></section>`
     : "";
 
   return layout(
     `Quote ${q.id}`,
-    `<h1>Quote <span class="mono">${esc(q.id)}</span> ${pill(q.verdict, "big")}</h1>
-<p class="sub">${esc(q.network)} · ${esc(q.mode.replace("_", " "))} · quoted at ledger ${esc(q.quotedAtLedger)} · valid until ${esc(q.validUntil)}</p>
-<div class="card"><div class="chain">${q.legs?.length ? q.legs.map((l) => chain(q.source.asset, l.path, q.destination.asset)).join('<span class="arrow"> + </span>') : chain(q.source.asset, q.path, q.destination.asset)}</div>
-<div class="grid kv" style="margin-top:14px">
-<dl><dt>${receive ? "Delivers exactly" : "Spends exactly"}</dt><dd><b>${esc(receive ? q.destAmount : q.sendAmount)} ${esc(receive ? dst : src)}</b></dd></dl>
-<dl><dt>Quoted ${receive ? "cost" : "output"}</dt><dd>${esc(receive ? q.quotedSourceAmount ?? "—" : q.quotedDestAmount ?? "—")} ${esc(receive ? src : dst)}</dd></dl>
-<dl><dt>${receive ? "sendMax" : "destMin"} (computed)</dt><dd>${esc(receive ? q.sendMax ?? "—" : q.destMin ?? "—")} ${esc(receive ? src : dst)} <span class="remedy">${receive ? "+" : "−"}${esc(q.slippageBps)} bps</span></dd></dl>
-<dl><dt>Depth</dt><dd>${pill(q.depth.verdict)} ${esc(q.depth.headroomRatio)}× ${q.depth.thinnestHop >= 0 ? `on hop ${q.depth.thinnestHop + 1}` : ""}</dd></dl>
-</div>
-<dl class="kv"><dt>Canonical hash → MEMO_HASH</dt><dd class="mono">${esc(q.canonicalHash)}</dd>
-<dt>From → to</dt><dd class="mono">${esc(q.source.account)} → ${esc(q.destination.account)}</dd></dl></div>
-${liveSection(live, q)}
-<h2>Pre-flight · ${passed}/${q.checks.length} passed</h2>${checksTable(q.checks, q.mode)}
-${legsHtml}${alts}${rlist}
-<h2>Verify this quote yourself</h2><div class="card"><p>The hash is SHA-256 over the quote JSON without <code>id</code> and <code>canonicalHash</code>, with keys sorted, no whitespace and every number written as a string. <code>pathfy receipt &lt;tx&gt; --quote quote.json</code> recomputes it and compares it with the transaction's MEMO_HASH.</p>
-<details><summary>Quote JSON</summary><pre>${esc(JSON.stringify(q, null, 2))}</pre></details></div>`,
+    `${verdictHero(q)}
+<section class="card sec" style="margin-top:20px"><div class="head"><h2>${chainsOf(q)}</h2><span class="muted">${expired ? "Expired" : "Valid until"} ${esc(when(q.validUntil))}</span></div>
+<dl class="facts">
+<div><dt>${receive ? "Recipient gets exactly" : "Sender spends exactly"}</dt><dd>${esc(amt(receive ? q.destAmount : q.sendAmount))} ${esc(receive ? dst : src)}</dd></div>
+<div><dt>${receive ? "Quoted cost" : "Quoted output"}</dt><dd>${esc(amt(receive ? q.quotedSourceAmount : q.quotedDestAmount))} ${esc(receive ? src : dst)}</dd></div>
+<div><dt>${receive ? "Pays at most (sendMax)" : "Gets at least (destMin)"}</dt><dd>${esc(amt(receive ? q.sendMax : q.destMin))} ${esc(receive ? src : dst)} <small>${receive ? "+" : "−"}${esc(q.slippageBps / 100)}%</small></dd></div>
+<div><dt>Depth</dt><dd>${pill(q.depth.verdict)} <small>${esc(q.depth.headroomRatio)}×${q.depth.thinnestHop >= 0 ? ` on hop ${q.depth.thinnestHop + 1}` : ""}</small></dd></div>
+</dl>
+<dl class="meta"><div><dt>Sender</dt><dd class="hash">${esc(q.source.account)}</dd></div><div><dt>Recipient</dt><dd class="hash">${esc(q.destination.account)}</dd></div>
+${q.memo ? `<div><dt>Recipient's memo (MEMO_${esc(q.memo.type.toUpperCase())})</dt><dd class="hash">${esc(q.memo.value)}</dd></div>` : ""}
+<div><dt>Quote hash${q.memo ? "" : ", carried by the transaction as MEMO_HASH"}</dt><dd class="hash">${esc(q.canonicalHash)}</dd></div>
+<div><dt>Quote</dt><dd><span class="mono">${esc(q.id)}</span> <span class="muted">${esc(q.network)}, ledger ${esc(q.quotedAtLedger)}</span></dd></div></dl></section>
+${liveSection(live, q)}${rlist}
+<section class="card sec"><div class="head"><h2>Checks</h2><span class="muted">${passed} of ${q.checks.length} pass</span></div>${checksTable(q.checks, q.mode)}</section>
+${legsHtml}${alts}
+<section class="card sec"><h2>Verify the hash yourself</h2><p class="note">It is the SHA-256 of the quote JSON without <code>id</code> and <code>canonicalHash</code>, with sorted keys, no whitespace and every number written as a string.</p>
+<details><summary>Quote JSON</summary><pre>${esc(JSON.stringify(q, null, 2))}</pre></details></section>`,
+    shell,
   );
 }
 
 // ---------------- receipt ----------------
 
-export function receiptPage(r: Receipt, q: Quote, network: string): string {
+export function receiptPage(r: Receipt, q: Quote, network: string, shell: Shell): string {
   const src = assetName(q.source.asset);
   const dst = assetName(q.destination.asset);
   const receive = q.mode === "strict_receive";
-  const allGood = r.memoMatches && r.quoteHashValid && r.txMatchesQuote;
   const row = (label: string, quoted: string, actual: string) => `<tr><td>${esc(label)}</td><td class="num">${quoted}</td><td class="num">${actual}</td></tr>`;
+  const tick = (ok: boolean, label: string) => `<li>${pill(ok ? "yes" : "no")}${label}</li>`;
 
-  const sideBySide = `<table><tr><th>Field</th><th class="num">Quoted</th><th class="num">Settled on-chain</th></tr>
-${row(`Source spent (${src})`, esc(receive ? `${q.quotedSourceAmount ?? "—"} · max ${q.sendMax}` : q.sendAmount), r.successful ? `<b>${esc(r.actualSourceAmount)}</b>` : "—")}
-${row(`Destination received (${dst})`, esc(receive ? q.destAmount : `${q.quotedDestAmount ?? "—"} · min ${q.destMin}`), r.successful ? `<b>${esc(r.actualDestAmount)}</b>` : "—")}
-${
-    q.legs?.length
-      ? q.legs
-          .map((l, i) => {
-            const a = r.legs?.[i];
-            return row(
-              `Leg ${i + 1}`,
-              `${chain(q.source.asset, l.path, q.destination.asset)} · ${esc(l.destAmount)} for ≤ ${esc(l.sendMax)}`,
-              a ? `${chain(q.source.asset, a.path, q.destination.asset)} · ${esc(a.delivered)} for ${esc(a.paid)} ${pill(a.withinBound ? "yes" : "no")}` : "—",
-            );
-          })
-          .join("")
-      : row("Path", chain(q.source.asset, q.path, q.destination.asset), r.successful ? chain(q.source.asset, r.actualPath, q.destination.asset) : "—")
-  }
-${row("Deviation", "", r.deviationBps == null ? "—" : `${esc(r.deviationBps)} bps`)}
-${row("Within bound", "", r.successful ? pill(r.withinQuotedBounds ? "yes" : "no") : "—")}</table>`;
-
-  const fills = r.fills.length
-    ? `<h2>Fills</h2><table><tr><th>Venue</th><th>Id</th><th class="num">Paid</th><th class="num">Received</th></tr>${r.fills
-        .map(
-          (f) =>
-            `<tr><td>${f.venue === "liquidity_pool" ? "Liquidity pool" : "Order book"}</td><td class="mono">${esc(f.id.length > 20 ? f.id.slice(0, 20) + "…" : f.id)}</td><td class="num">${esc(f.paid.amount)} ${esc(assetName(f.paid.asset))}</td><td class="num">${esc(f.received.amount)} ${esc(assetName(f.received.asset))}</td></tr>`,
-        )
-        .join("")}</table><p class="remedy">Read from the transaction result: each claim atom says whether an order book offer or a liquidity pool filled it.</p>`
-    : "";
-
-  const failure = r.successful
-    ? ""
-    : `<h2>What went wrong</h2><div class="card"><p><b>${esc(r.explanation.title)}</b> — ${esc(r.explanation.cause)}</p><p>→ ${esc(r.explanation.remedy)}</p>${
-        r.explanation.preventedBy
-          ? `<p class="remedy">Pre-flight check <b>${esc(r.explanation.preventedBy)}</b> reported <b>${esc(q.checks.find((c) => c.id === r.explanation.preventedBy)?.status ?? "—")}</b> in this quote before the payment was sent.</p>`
-          : ""
+  const predicted = r.explanation.preventedBy ? q.checks.find((c) => c.id === r.explanation.preventedBy) : undefined;
+  const hero = r.successful
+    ? `<div class="hero ok"><span class="state">SUCCESS</span><h1>${esc(amt(r.actualDestAmount))} ${esc(dst)} delivered for ${esc(amt(r.actualSourceAmount))} ${esc(src)}</h1><p>${r.deviationBps === 0 ? "Exactly the quoted price" : r.deviationBps == null ? "Settled" : `${esc(Math.abs(r.deviationBps) / 100)}% ${r.deviationBps > 0 ? "worse" : "better"} than quoted`}${r.withinQuotedBounds ? ", inside the bound." : ", outside the quoted bound."}</p></div>`
+    : `<div class="hero bad"><span class="state">${esc(shortCode(r.resultCode).replace(/_/g, " "))}</span><h1>${esc(r.explanation.title)}</h1><p>${esc(r.explanation.cause)}</p><p class="fix">${esc(r.explanation.remedy)}</p>${
+        predicted ? `<p>${predicted.status === "FAIL" ? "Pathfy had already said so" : "Pathfy's check"} before the payment was sent: check <b>${esc(predicted.id)}</b> was ${esc(predicted.status)}.</p>` : ""
       }</div>`;
 
-  const memoHex = r.memoHashMatches ? q.canonicalHash : "(different)";
+  const legs = q.legs?.length
+    ? q.legs
+        .map((l, i) => {
+          const a = r.legs?.[i];
+          return row(
+            `Leg ${i + 1}`,
+            `${chain(q.source.asset, l.path, q.destination.asset)}<br>${esc(amt(l.destAmount))} for up to ${esc(amt(l.sendMax))}`,
+            a ? `${chain(q.source.asset, a.path, q.destination.asset)}<br>${esc(amt(a.delivered))} for ${esc(amt(a.paid))} ${pill(a.withinBound ? "yes" : "no")}` : "—",
+          );
+        })
+        .join("")
+    : row("Path", chain(q.source.asset, q.path, q.destination.asset), r.successful ? chain(q.source.asset, r.actualPath, q.destination.asset) : "—");
+
+  const sideBySide = `<div class="scroll"><table><thead><tr><th></th><th class="num">Quoted</th><th class="num">On chain</th></tr></thead><tbody>
+${row(`Spent (${src})`, esc(receive ? `${amt(q.quotedSourceAmount)}, at most ${amt(q.sendMax)}` : amt(q.sendAmount)), r.successful ? `<b>${esc(amt(r.actualSourceAmount))}</b>` : "—")}
+${row(`Received (${dst})`, esc(receive ? amt(q.destAmount) : `${amt(q.quotedDestAmount)}, at least ${amt(q.destMin)}`), r.successful ? `<b>${esc(amt(r.actualDestAmount))}</b>` : "—")}
+${legs}</tbody></table></div>`;
+
+  const fills = r.fills.length
+    ? `<section class="card sec"><div class="head"><h2>Where the liquidity came from</h2></div><div class="scroll"><table><thead><tr><th>Venue</th><th>Id</th><th class="num">Paid</th><th class="num">Received</th></tr></thead><tbody>${r.fills
+        .map(
+          (f) =>
+            `<tr><td>${f.venue === "liquidity_pool" ? "Liquidity pool" : "Order book"}</td><td class="mono">${esc(f.id.length > 20 ? shortHash(f.id) : f.id)}</td><td class="num">${esc(amt(f.paid.amount))} ${esc(assetName(f.paid.asset))}</td><td class="num">${esc(amt(f.received.amount))} ${esc(assetName(f.received.asset))}</td></tr>`,
+        )
+        .join("")}</tbody></table></div></section>`
+    : "";
+
+  const mism = r.mismatches.length ? `<p class="err">${esc(r.mismatches.join("; "))}</p>` : "";
+  const link = `<a href="/quotes/${esc(q.id)}">Open the quote</a>`;
+  const proof =
+    r.binding === "QUOTE_RECORD"
+      ? `<p class="muted">The recipient needed its own memo, so the transaction carries <b>MEMO_${esc(q.memo!.type.toUpperCase())} ${esc(q.memo!.value)}</b> instead of the quote hash. The tie is Pathfy's record: every field of the transaction must equal the quote.</p>
+<ul class="ticks">${tick(r.memoMatches, "The memo is the one the quote prescribes")}${tick(r.quoteHashValid, "The quote JSON hashes to its hash")}${tick(r.txMatchesQuote, "The transaction fields equal the quote")}</ul>`
+      : `<div class="same"><div><span>MEMO_HASH in the transaction</span><b class="hash">${r.memoHashMatches ? esc(q.canonicalHash) : "different from the quote hash"}</b></div><div><span>SHA-256 of the quote</span><b class="hash">${esc(q.canonicalHash)}</b></div></div>
+<ul class="ticks">${tick(r.memoHashMatches, "MEMO_HASH equals the quote hash")}${tick(r.quoteHashValid, "The quote JSON hashes to its hash")}${tick(r.txMatchesQuote, "The transaction fields equal the quote")}</ul>`;
+
   return layout(
     `Receipt ${r.txHash.slice(0, 12)}`,
-    `<h1>Receipt ${pill(r.successful ? "PASS" : "FAIL", "big")}</h1>
-<p class="sub mono">${esc(r.txHash)} · ${esc(network)} ledger ${esc(r.ledger)} · ${esc(r.settledAt)} · <a href="${esc(explorerTx(network, r.txHash))}">stellar.expert ↗</a></p>
-<p class="mono">${esc(r.resultCode)}</p>
-<h2>Proof</h2>${
-    r.binding === "QUOTE_RECORD"
-      ? `<div class="card proof ${allGood ? "" : "badproof"}">
-<p>The recipient needed its own memo (<b>MEMO_${esc(q.memo!.type.toUpperCase())} ${esc(q.memo!.value)}</b>), so the transaction cannot carry the quote hash. The tie to quote <a href="/quotes/${esc(q.id)}">${esc(q.id)}</a> is Pathfy's record: every field of the transaction must equal the quote.</p>
-<p>${pill(r.memoMatches ? "yes" : "no")} memo is the one the quote prescribes &nbsp; ${pill(r.quoteHashValid ? "yes" : "no")} quote JSON hashes to its hash &nbsp; ${pill(r.txMatchesQuote ? "yes" : "no")} transaction fields equal the quote</p>
-${r.mismatches.length ? `<p class="remedy">${esc(r.mismatches.join("; "))}</p>` : ""}</div>`
-      : `<div class="card proof ${allGood ? "" : "badproof"}">
-<div class="grid kv">
-<dl><dt>Transaction MEMO_HASH</dt><dd class="mono">${esc(memoHex)}</dd></dl>
-<dl><dt>Quote canonical hash</dt><dd class="mono"><a href="/quotes/${esc(q.id)}">${esc(q.canonicalHash)}</a></dd></dl></div>
-<p>${pill(r.memoHashMatches ? "yes" : "no")} MEMO_HASH equals the quote hash &nbsp; ${pill(r.quoteHashValid ? "yes" : "no")} quote JSON hashes to its hash &nbsp; ${pill(r.txMatchesQuote ? "yes" : "no")} transaction fields equal the quote</p>
-${r.mismatches.length ? `<p class="remedy">${esc(r.mismatches.join("; "))}</p>` : ""}
-<p class="remedy">This payment was executed from quote <a href="/quotes/${esc(q.id)}">${esc(q.id)}</a>. The link is on-chain, in the memo, with no smart contract.</p></div>`
-  }
-<h2>Quoted vs settled</h2>${sideBySide}
-${fills}${failure}
+    `${hero}
+<section class="card sec" style="margin-top:20px"><div class="head"><h2>Which quote did this payment execute?</h2>${link}</div>${proof}${mism}
+<dl class="meta"><div><dt>Transaction</dt><dd class="hash">${esc(r.txHash)}</dd></div><div><dt>Recorded</dt><dd>${esc(when(r.settledAt))}, ${esc(network)} ledger ${esc(r.ledger)}. <a href="${esc(explorerTx(network, r.txHash))}">See it on stellar.expert</a></dd></div><div><dt>Result code</dt><dd class="hash">${esc(r.resultCode)}</dd></div></dl></section>
+<section class="card sec"><div class="head"><h2>Quoted and settled</h2></div>${sideBySide}</section>
+${fills}
 <details><summary>Receipt JSON</summary><pre>${esc(JSON.stringify(r, null, 2))}</pre></details>`,
+    shell,
   );
 }

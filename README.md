@@ -113,7 +113,7 @@ npx tsx src/cli.ts explain op_no_trust
 | `GET` | `/explain/:code` | Cause and remedy for a result code. |
 | `GET` | `/health`, `/metrics` | Prometheus text format. |
 
-Explorer pages: `/` (corridor map, recent quotes and receipts), `/quotes/:id`, `/receipts/:txHash`, and `/search?q=` (accepts a tx hash, a quote hash or a quote id).
+Explorer pages: `/` (a form that checks a payment, on-chain proofs, corridor map, recent quotes and receipts), `/quotes/:id`, `/receipts/:txHash`, and `/search?q=` (accepts a tx hash, a quote hash or a quote id).
 
 ### Configuration
 
@@ -137,6 +137,7 @@ src/
   store/       SQLite
   api/         Fastify server, metrics
   explorer/    server-rendered HTML, no client JS
+public/        icons and font; credits in public/CREDITS.md
   cli.ts
 scripts/       testnet setup, scenarios, end-to-end runs (split, strict send, watch, memo)
 test/          vitest, fixtures from real testnet transactions

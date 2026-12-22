@@ -19,6 +19,7 @@ COPY src ./src
 COPY scripts ./scripts
 COPY test ./test
 COPY data ./data
+COPY public ./public
 RUN mkdir -p /app/state /app/.pathfy && chown -R node:node /app/state /app/.pathfy
 USER node
 EXPOSE 3000

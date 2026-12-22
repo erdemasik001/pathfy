@@ -39,7 +39,7 @@ Every run makes a new shop account and new transactions, so nothing is replayed.
 
 ### 4. Proof · 1:40–2:15 (take your time here)
 
-**Screen:** step 4. Two commands, both printing the same 64 hex characters. Then switch to the explorer and paste the tx hash: the Proof card with three green badges.
+**Screen:** step 4. Two commands, both printing the same 64 hex characters. Then switch to the explorer and paste the tx hash: the "Which quote did this payment execute?" card with three green "yes" marks.
 
 > Which quote did this payment execute? The answer is on-chain. The first command reads the transaction's memo straight from Horizon. The second hashes the quote JSON with `jq` and `shasum`, with no Pathfy code involved. They are the same 32 bytes. The memo is the quote's SHA-256, and the transaction expires when the quote does. That is provenance with no smart contract.
 

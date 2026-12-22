@@ -36,10 +36,10 @@ For the split, compare it with `229d6a5e608eddd96a259ba03dd462ff63a681f1c625fa24
 
 On a **settlement** receipt, check:
 
-- **Proof:** the transaction's `MEMO_HASH` equals the quote's canonical hash. Three green badges: memo matches, quote JSON hashes to its hash, and the transaction fields equal the quote.
-- **Quoted vs settled:** the amount spent stays under `sendMax`, the amount delivered is exact, and the deviation is in bps.
-- **Fills:** each offer or liquidity pool the payment consumed, read from the transaction result.
-- Click the quote id to see the quote: all pre-flight checks with the ledger evidence for each.
+- **Which quote did this payment execute?** The transaction's `MEMO_HASH` equals the quote's canonical hash. Three green "yes" marks: memo matches, quote JSON hashes to its hash, and the transaction fields equal the quote.
+- **Quoted and settled:** the amount spent stays under `sendMax`, the amount delivered is exact, and the deviation is in bps.
+- **Where the liquidity came from:** each offer or liquidity pool the payment consumed, read from the transaction result.
+- **Open the quote** (link at the top right of that card): all pre-flight checks with the ledger evidence for each.
 
 On the **failure** receipt, check:
 
