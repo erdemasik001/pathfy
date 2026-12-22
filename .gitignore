@@ -1,0 +1,17 @@
+node_modules/
+dist/
+coverage/
+.env
+.env.*
+*.sqlite*
+*.db
+# Internal build spec — not part of the public repo
+SPEC.md
+.DS_Store
+*.log
+.pathfy/
+.claude/
+
+# per-run demo output
+data/demo/
+SUBMISSION.md
