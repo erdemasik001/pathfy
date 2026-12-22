@@ -1,0 +1,1565 @@
+{
+  "round": 2,
+  "startedAt": "2026-12-21T18:09:18.589Z",
+  "finishedAt": "2026-12-21T18:10:43.251Z",
+  "ledger": 66117033,
+  "horizon": "https://horizon.stellar.org",
+  "bandRatio": 0.02,
+  "unitsPerUsd": {
+    "USDC": 1,
+    "XLM": 8.964869093999999,
+    "EURC": 0.936706726,
+    "PYUSD": 1.000705307,
+    "CETES": 16.639868726
+  },
+  "measurements": [
+    {
+      "pair": "XLM->USDC",
+      "levelUsd": 10,
+      "destAmount": "10.0000000",
+      "pathFound": true,
+      "recordsReturned": 2,
+      "hops": 3,
+      "path": [
+        "XLM",
+        "SGB",
+        "AQUA",
+        "USDC"
+      ],
+      "sourceAmount": "78.8556591",
+      "walkedSourceEstimate": 0,
+      "thinnestHop": 1,
+      "headroomRatio": 0.40472597546246936,
+      "verdict": "THIN",
+      "hopDetail": [
+        {
+          "from": "XLM",
+          "to": "SGB",
+          "need": 7124803791296.488,
+          "bestPrice": 0,
+          "bookDepth": 83710121800458.38,
+          "poolDepth": 0,
+          "poolCount": 1,
+          "headroomRatio": 11.749112572435596
+        },
+        {
+          "from": "SGB",
+          "to": "AQUA",
+          "need": 54898.37004212834,
+          "bestPrice": 129781700,
+          "bookDepth": 22218.7963666,
+          "poolDepth": 0,
+          "poolCount": 0,
+          "headroomRatio": 0.40472597546246936
+        },
+        {
+          "from": "AQUA",
+          "to": "USDC",
+          "need": 10,
+          "bestPrice": 5489.8370042128345,
+          "bookDepth": 0,
+          "poolDepth": 129.99914040134718,
+          "poolCount": 1,
+          "headroomRatio": 12.999914040134717
+        }
+      ]
+    },
+    {
+      "pair": "XLM->USDC",
+      "levelUsd": 1000,
+      "destAmount": "1000.0000000",
+      "pathFound": true,
+      "recordsReturned": 1,
+      "hops": 1,
+      "path": [
+        "XLM",
+        "USDC"
+      ],
+      "sourceAmount": "8979.7545382",
+      "walkedSourceEstimate": 8976.6607,
+      "thinnestHop": 0,
+      "headroomRatio": 127.85644273799741,
+      "verdict": "DEEP",
+      "hopDetail": [
+        {
+          "from": "XLM",
+          "to": "USDC",
+          "need": 1000,
+          "bestPrice": 8.9766607,
+          "bookDepth": 121061.69605769998,
+          "poolDepth": 6794.746680297423,
+          "poolCount": 1,
+          "headroomRatio": 127.85644273799741
+        }
+      ]
+    },
+    {
+      "pair": "XLM->USDC",
+      "levelUsd": 10000,
+      "destAmount": "10000.0000000",
+      "pathFound": true,
+      "recordsReturned": 1,
+      "hops": 1,
+      "path": [
+        "XLM",
+        "USDC"
+      ],
+      "sourceAmount": "89852.6996505",
+      "walkedSourceEstimate": 89766.607,
+      "thinnestHop": 0,
+      "headroomRatio": 12.785644273799742,
+      "verdict": "DEEP",
+      "hopDetail": [
+        {
+          "from": "XLM",
+          "to": "USDC",
+          "need": 10000,
+          "bestPrice": 8.9766607,
+          "bookDepth": 121061.69605769998,
+          "poolDepth": 6794.746680297423,
+          "poolCount": 1,
+          "headroomRatio": 12.785644273799742
+        }
+      ]
+    },
+    {
+      "pair": "USDC->XLM",
+      "levelUsd": 10,
+      "destAmount": "89.6486909",
+      "pathFound": true,
+      "recordsReturned": 1,
+      "hops": 1,
+      "path": [
+        "USDC",
+        "XLM"
+      ],
+      "sourceAmount": "10.0011208",
+      "walkedSourceEstimate": 10.001674129996681,
+      "thinnestHop": 0,
+      "headroomRatio": 3225.7480678646307,
+      "verdict": "DEEP",
+      "hopDetail": [
+        {
+          "from": "USDC",
+          "to": "XLM",
+          "need": 89.6486909,
+          "bestPrice": 0.1115652,
+          "bookDepth": 235515.0634996,
+          "poolDepth": 53669.02795766853,
+          "poolCount": 1,
+          "headroomRatio": 3225.7480678646307
+        }
+      ]
+    },
+    {
+      "pair": "USDC->XLM",
+      "levelUsd": 1000,
+      "destAmount": "8964.8690940",
+      "pathFound": true,
+      "recordsReturned": 1,
+      "hops": 1,
+      "path": [
+        "USDC",
+        "XLM"
+      ],
+      "sourceAmount": "1000.7218831",
+      "walkedSourceEstimate": 1000.1674134459288,
+      "thinnestHop": 0,
+      "headroomRatio": 32.25748066425347,
+      "verdict": "DEEP",
+      "hopDetail": [
+        {
+          "from": "USDC",
+          "to": "XLM",
+          "need": 8964.869094,
+          "bestPrice": 0.1115652,
+          "bookDepth": 235515.0634996,
+          "poolDepth": 53669.02795766853,
+          "poolCount": 1,
+          "headroomRatio": 32.25748066425347
+        }
+      ]
+    },
+    {
+      "pair": "USDC->XLM",
+      "levelUsd": 10000,
+      "destAmount": "89648.6909400",
+      "pathFound": true,
+      "recordsReturned": 1,
+      "hops": 1,
+      "path": [
+        "USDC",
+        "XLM"
+      ],
+      "sourceAmount": "10026.8477973",
+      "walkedSourceEstimate": 10001.674134459288,
+      "thinnestHop": 0,
+      "headroomRatio": 3.225748066425347,
+      "verdict": "ADEQUATE",
+      "hopDetail": [
+        {
+          "from": "USDC",
+          "to": "XLM",
+          "need": 89648.69094,
+          "bestPrice": 0.1115652,
+          "bookDepth": 235515.0634996,
+          "poolDepth": 53669.02795766853,
+          "poolCount": 1,
+          "headroomRatio": 3.225748066425347
+        }
+      ]
+    },
+    {
+      "pair": "USDC->EURC",
+      "levelUsd": 10,
+      "destAmount": "9.3670673",
+      "pathFound": true,
+      "recordsReturned": 1,
+      "hops": 1,
+      "path": [
+        "USDC",
+        "EURC"
+      ],
+      "sourceAmount": "10.0002595",
+      "walkedSourceEstimate": 9.999999100754271,
+      "thinnestHop": 0,
+      "headroomRatio": 6442.053212818343,
+      "verdict": "DEEP",
+      "hopDetail": [
+        {
+          "from": "USDC",
+          "to": "EURC",
+          "need": 9.3670673,
+          "bestPrice": 1.0675699,
+          "bookDepth": 60334.6932287,
+          "poolDepth": 8.452765950644334,
+          "poolCount": 1,
+          "headroomRatio": 6442.053212818343
+        }
+      ]
+    },
+    {
+      "pair": "USDC->EURC",
+      "levelUsd": 1000,
+      "destAmount": "936.7067260",
+      "pathFound": true,
+      "recordsReturned": 1,
+      "hops": 1,
+      "path": [
+        "USDC",
+        "EURC"
+      ],
+      "sourceAmount": "1000.0407519",
+      "walkedSourceEstimate": 999.9999058051475,
+      "thinnestHop": 0,
+      "headroomRatio": 64.42053240327714,
+      "verdict": "DEEP",
+      "hopDetail": [
+        {
+          "from": "USDC",
+          "to": "EURC",
+          "need": 936.706726,
+          "bestPrice": 1.0675699,
+          "bookDepth": 60334.6932287,
+          "poolDepth": 8.452765950644334,
+          "poolCount": 1,
+          "headroomRatio": 64.42053240327714
+        }
+      ]
+    },
+    {
+      "pair": "USDC->EURC",
+      "levelUsd": 10000,
+      "destAmount": "9367.0672600",
+      "pathFound": true,
+      "recordsReturned": 1,
+      "hops": 1,
+      "path": [
+        "USDC",
+        "EURC"
+      ],
+      "sourceAmount": "10012.3403521",
+      "walkedSourceEstimate": 9999.999058051475,
+      "thinnestHop": 0,
+      "headroomRatio": 6.442053240327715,
+      "verdict": "DEEP",
+      "hopDetail": [
+        {
+          "from": "USDC",
+          "to": "EURC",
+          "need": 9367.06726,
+          "bestPrice": 1.0675699,
+          "bookDepth": 60334.6932287,
+          "poolDepth": 8.452765950644334,
+          "poolCount": 1,
+          "headroomRatio": 6.442053240327715
+        }
+      ]
+    },
+    {
+      "pair": "EURC->USDC",
+      "levelUsd": 10,
+      "destAmount": "10.0000000",
+      "pathFound": true,
+      "recordsReturned": 1,
+      "hops": 1,
+      "path": [
+        "EURC",
+        "USDC"
+      ],
+      "sourceAmount": "9.3755000",
+      "walkedSourceEstimate": 9.3755,
+      "thinnestHop": 0,
+      "headroomRatio": 5569.993774655016,
+      "verdict": "DEEP",
+      "hopDetail": [
+        {
+          "from": "EURC",
+          "to": "USDC",
+          "need": 10,
+          "bestPrice": 0.93755,
+          "bookDepth": 55691.7790729,
+          "poolDepth": 8.158673650162427,
+          "poolCount": 1,
+          "headroomRatio": 5569.993774655016
+        }
+      ]
+    },
+    {
+      "pair": "EURC->USDC",
+      "levelUsd": 1000,
+      "destAmount": "1000.0000000",
+      "pathFound": true,
+      "recordsReturned": 1,
+      "hops": 1,
+      "path": [
+        "EURC",
+        "USDC"
+      ],
+      "sourceAmount": "937.5510651",
+      "walkedSourceEstimate": 937.55,
+      "thinnestHop": 0,
+      "headroomRatio": 55.66637677145016,
+      "verdict": "DEEP",
+      "hopDetail": [
+        {
+          "from": "EURC",
+          "to": "USDC",
+          "need": 1000,
+          "bestPrice": 0.93755,
+          "bookDepth": 55658.218097799996,
+          "poolDepth": 8.158673650162427,
+          "poolCount": 1,
+          "headroomRatio": 55.66637677145016
+        }
+      ]
+    },
+    {
+      "pair": "EURC->USDC",
+      "levelUsd": 10000,
+      "destAmount": "10000.0000000",
+      "pathFound": true,
+      "recordsReturned": 1,
+      "hops": 1,
+      "path": [
+        "EURC",
+        "USDC"
+      ],
+      "sourceAmount": "9384.0577721",
+      "walkedSourceEstimate": 9375.5,
+      "thinnestHop": 0,
+      "headroomRatio": 5.566637677145016,
+      "verdict": "DEEP",
+      "hopDetail": [
+        {
+          "from": "EURC",
+          "to": "USDC",
+          "need": 10000,
+          "bestPrice": 0.93755,
+          "bookDepth": 55658.218097799996,
+          "poolDepth": 8.158673650162427,
+          "poolCount": 1,
+          "headroomRatio": 5.566637677145016
+        }
+      ]
+    },
+    {
+      "pair": "XLM->EURC",
+      "levelUsd": 10,
+      "destAmount": "9.3670673",
+      "pathFound": true,
+      "recordsReturned": 2,
+      "hops": 2,
+      "path": [
+        "XLM",
+        "USDC",
+        "EURC"
+      ],
+      "sourceAmount": "89.7300660",
+      "walkedSourceEstimate": 89.7280779312402,
+      "thinnestHop": 1,
+      "headroomRatio": 6442.053846239648,
+      "verdict": "DEEP",
+      "hopDetail": [
+        {
+          "from": "XLM",
+          "to": "USDC",
+          "need": 9.999999100754271,
+          "bestPrice": 8.9728086,
+          "bookDepth": 121089.28222559999,
+          "poolDepth": 6639.066577757243,
+          "poolCount": 1,
+          "headroomRatio": 12772.836028927548
+        },
+        {
+          "from": "USDC",
+          "to": "EURC",
+          "need": 9.3670673,
+          "bestPrice": 1.0675699,
+          "bookDepth": 60334.699162,
+          "poolDepth": 8.452765950644334,
+          "poolCount": 1,
+          "headroomRatio": 6442.053846239648
+        }
+      ]
+    },
+    {
+      "pair": "XLM->EURC",
+      "levelUsd": 1000,
+      "destAmount": "936.7067260",
+      "pathFound": true,
+      "recordsReturned": 2,
+      "hops": 2,
+      "path": [
+        "XLM",
+        "USDC",
+        "EURC"
+      ],
+      "sourceAmount": "8973.1796352",
+      "walkedSourceEstimate": 8972.8926441983,
+      "thinnestHop": 1,
+      "headroomRatio": 64.42054428428628,
+      "verdict": "DEEP",
+      "hopDetail": [
+        {
+          "from": "XLM",
+          "to": "USDC",
+          "need": 1000.00936654308,
+          "bestPrice": 8.9728086,
+          "bookDepth": 121139.98798159999,
+          "poolDepth": 6639.066577757243,
+          "poolCount": 1,
+          "headroomRatio": 127.7778577225482
+        },
+        {
+          "from": "USDC",
+          "to": "EURC",
+          "need": 936.706726,
+          "bestPrice": 1.06758,
+          "bookDepth": 60334.699961700004,
+          "poolDepth": 8.457161971805021,
+          "poolCount": 1,
+          "headroomRatio": 64.42054428428628
+        }
+      ]
+    },
+    {
+      "pair": "XLM->EURC",
+      "levelUsd": 10000,
+      "destAmount": "9367.0672600",
+      "pathFound": true,
+      "recordsReturned": 2,
+      "hops": 2,
+      "path": [
+        "XLM",
+        "USDC",
+        "EURC"
+      ],
+      "sourceAmount": "89892.0509399",
+      "walkedSourceEstimate": 89728.926441983,
+      "thinnestHop": 1,
+      "headroomRatio": 6.442054428428627,
+      "verdict": "DEEP",
+      "hopDetail": [
+        {
+          "from": "XLM",
+          "to": "USDC",
+          "need": 10000.093665430799,
+          "bestPrice": 8.9728086,
+          "bookDepth": 121139.98798159999,
+          "poolDepth": 6639.066577757243,
+          "poolCount": 1,
+          "headroomRatio": 12.777785772254822
+        },
+        {
+          "from": "USDC",
+          "to": "EURC",
+          "need": 9367.06726,
+          "bestPrice": 1.06758,
+          "bookDepth": 60334.699961700004,
+          "poolDepth": 8.457161971805021,
+          "poolCount": 1,
+          "headroomRatio": 6.442054428428627
+        }
+      ]
+    },
+    {
+      "pair": "EURC->XLM",
+      "levelUsd": 10,
+      "destAmount": "89.6486909",
+      "pathFound": true,
+      "recordsReturned": 3,
+      "hops": 3,
+      "path": [
+        "EURC",
+        "USDC",
+        "BTC",
+        "XLM"
+      ],
+      "sourceAmount": "9.3799022",
+      "walkedSourceEstimate": 9.377874400717552,
+      "thinnestHop": 1,
+      "headroomRatio": 31.751070150701537,
+      "verdict": "DEEP",
+      "hopDetail": [
+        {
+          "from": "EURC",
+          "to": "USDC",
+          "need": 10.002533625908926,
+          "bestPrice": 0.9375499,
+          "bookDepth": 55663.63871480001,
+          "poolDepth": 8.158620763721615,
+          "poolCount": 1,
+          "headroomRatio": 5565.769575756348
+        },
+        {
+          "from": "USDC",
+          "to": "BTC",
+          "need": 0.00022279486096931354,
+          "bestPrice": 44895.7107107,
+          "bookDepth": 0.0015757,
+          "poolDepth": 0.00549827525985247,
+          "poolCount": 1,
+          "headroomRatio": 31.751070150701537
+        },
+        {
+          "from": "BTC",
+          "to": "XLM",
+          "need": 89.6486909,
+          "bestPrice": 0.000002485199267637198,
+          "bookDepth": 213.6195997,
+          "poolDepth": 3584.69785546558,
+          "poolCount": 1,
+          "headroomRatio": 42.36891154832892
+        }
+      ]
+    },
+    {
+      "pair": "EURC->XLM",
+      "levelUsd": 1000,
+      "destAmount": "8964.8690940",
+      "pathFound": true,
+      "recordsReturned": 2,
+      "hops": 2,
+      "path": [
+        "EURC",
+        "USDC",
+        "XLM"
+      ],
+      "sourceAmount": "938.5043191",
+      "walkedSourceEstimate": 938.1582076104723,
+      "thinnestHop": 1,
+      "headroomRatio": 32.46210186827675,
+      "verdict": "DEEP",
+      "hopDetail": [
+        {
+          "from": "EURC",
+          "to": "USDC",
+          "need": 1000.6488269162764,
+          "bestPrice": 0.9375499,
+          "bookDepth": 55663.63871480001,
+          "poolDepth": 8.158620763721615,
+          "poolCount": 1,
+          "headroomRatio": 55.63569939628955
+        },
+        {
+          "from": "USDC",
+          "to": "XLM",
+          "need": 8964.869094,
+          "bestPrice": 0.1116189,
+          "bookDepth": 235784.18454419996,
+          "poolDepth": 55234.30922099389,
+          "poolCount": 1,
+          "headroomRatio": 32.46210186827675
+        }
+      ]
+    },
+    {
+      "pair": "EURC->XLM",
+      "levelUsd": 10000,
+      "destAmount": "89648.6909400",
+      "pathFound": true,
+      "recordsReturned": 2,
+      "hops": 2,
+      "path": [
+        "EURC",
+        "USDC",
+        "XLM"
+      ],
+      "sourceAmount": "9405.5242057",
+      "walkedSourceEstimate": 9381.582076104725,
+      "thinnestHop": 1,
+      "headroomRatio": 3.2462101868276747,
+      "verdict": "ADEQUATE",
+      "hopDetail": [
+        {
+          "from": "EURC",
+          "to": "USDC",
+          "need": 10006.488269162766,
+          "bestPrice": 0.9375499,
+          "bookDepth": 55663.6388404,
+          "poolDepth": 8.158620763721615,
+          "poolCount": 1,
+          "headroomRatio": 5.56356995218081
+        },
+        {
+          "from": "USDC",
+          "to": "XLM",
+          "need": 89648.69094,
+          "bestPrice": 0.1116189,
+          "bookDepth": 235784.18454419996,
+          "poolDepth": 55234.30922099389,
+          "poolCount": 1,
+          "headroomRatio": 3.2462101868276747
+        }
+      ]
+    },
+    {
+      "pair": "AQUA->USDC",
+      "levelUsd": 10,
+      "destAmount": "10.0000000",
+      "pathFound": true,
+      "recordsReturned": 2,
+      "hops": 2,
+      "path": [
+        "AQUA",
+        "XLM",
+        "USDC"
+      ],
+      "sourceAmount": "54848.9455420",
+      "walkedSourceEstimate": 54817.96213675917,
+      "thinnestHop": 0,
+      "headroomRatio": 3710.386312915477,
+      "verdict": "DEEP",
+      "hopDetail": [
+        {
+          "from": "AQUA",
+          "to": "XLM",
+          "need": 89.695039,
+          "bestPrice": 611.1593544962857,
+          "bookDepth": 328339.8138577,
+          "poolDepth": 4463.431184319896,
+          "poolCount": 1,
+          "headroomRatio": 3710.386312915477
+        },
+        {
+          "from": "XLM",
+          "to": "USDC",
+          "need": 10,
+          "bestPrice": 8.9695039,
+          "bookDepth": 121136.49596679998,
+          "poolDepth": 6505.429371640668,
+          "poolCount": 1,
+          "headroomRatio": 12764.192533844065
+        }
+      ]
+    },
+    {
+      "pair": "AQUA->USDC",
+      "levelUsd": 1000,
+      "destAmount": "1000.0000000",
+      "pathFound": true,
+      "recordsReturned": 2,
+      "hops": 2,
+      "path": [
+        "AQUA",
+        "XLM",
+        "USDC"
+      ],
+      "sourceAmount": "5518025.4848971",
+      "walkedSourceEstimate": 5481796.213675917,
+      "thinnestHop": 0,
+      "headroomRatio": 37.10386312915477,
+      "verdict": "DEEP",
+      "hopDetail": [
+        {
+          "from": "AQUA",
+          "to": "XLM",
+          "need": 8969.5039,
+          "bestPrice": 611.1593544962857,
+          "bookDepth": 328339.8138577,
+          "poolDepth": 4463.431184319896,
+          "poolCount": 1,
+          "headroomRatio": 37.10386312915477
+        },
+        {
+          "from": "XLM",
+          "to": "USDC",
+          "need": 1000,
+          "bestPrice": 8.9695039,
+          "bookDepth": 121136.49596679998,
+          "poolDepth": 6505.429371640668,
+          "poolCount": 1,
+          "headroomRatio": 127.64192533844064
+        }
+      ]
+    },
+    {
+      "pair": "AQUA->USDC",
+      "levelUsd": 10000,
+      "destAmount": "10000.0000000",
+      "pathFound": true,
+      "recordsReturned": 2,
+      "hops": 2,
+      "path": [
+        "AQUA",
+        "XLM",
+        "USDC"
+      ],
+      "sourceAmount": "55239987.0365834",
+      "walkedSourceEstimate": 54817962.13675916,
+      "thinnestHop": 0,
+      "headroomRatio": 3.7103863128151375,
+      "verdict": "ADEQUATE",
+      "hopDetail": [
+        {
+          "from": "AQUA",
+          "to": "XLM",
+          "need": 89695.03899999999,
+          "bestPrice": 611.1593544962857,
+          "bookDepth": 328339.8138487,
+          "poolDepth": 4463.431184319896,
+          "poolCount": 1,
+          "headroomRatio": 3.7103863128151375
+        },
+        {
+          "from": "XLM",
+          "to": "USDC",
+          "need": 10000,
+          "bestPrice": 8.9695039,
+          "bookDepth": 121146.65933979998,
+          "poolDepth": 6505.429371640668,
+          "poolCount": 1,
+          "headroomRatio": 12.765208871144065
+        }
+      ]
+    },
+    {
+      "pair": "yXLM->USDC",
+      "levelUsd": 10,
+      "destAmount": "10.0000000",
+      "pathFound": true,
+      "recordsReturned": 3,
+      "hops": 3,
+      "path": [
+        "yXLM",
+        "SGB",
+        "AQUA",
+        "USDC"
+      ],
+      "sourceAmount": "41.5941650",
+      "walkedSourceEstimate": 0,
+      "thinnestHop": 0,
+      "headroomRatio": 0.2671605866393615,
+      "verdict": "THIN",
+      "hopDetail": [
+        {
+          "from": "yXLM",
+          "to": "SGB",
+          "need": 7124803791296.488,
+          "bestPrice": 0,
+          "bookDepth": 1903466760573.1167,
+          "poolDepth": 0,
+          "poolCount": 1,
+          "headroomRatio": 0.2671605866393615
+        },
+        {
+          "from": "SGB",
+          "to": "AQUA",
+          "need": 54898.37004212834,
+          "bestPrice": 129781700,
+          "bookDepth": 22218.7963666,
+          "poolDepth": 0,
+          "poolCount": 0,
+          "headroomRatio": 0.40472597546246936
+        },
+        {
+          "from": "AQUA",
+          "to": "USDC",
+          "need": 10,
+          "bestPrice": 5489.8370042128345,
+          "bookDepth": 0,
+          "poolDepth": 129.99914040134718,
+          "poolCount": 1,
+          "headroomRatio": 12.999914040134717
+        }
+      ]
+    },
+    {
+      "pair": "yXLM->USDC",
+      "levelUsd": 1000,
+      "destAmount": "1000.0000000",
+      "pathFound": true,
+      "recordsReturned": 2,
+      "hops": 2,
+      "path": [
+        "yXLM",
+        "XLM",
+        "USDC"
+      ],
+      "sourceAmount": "8979.4255527",
+      "walkedSourceEstimate": 8975.42736037556,
+      "thinnestHop": 1,
+      "headroomRatio": 127.65374619544066,
+      "verdict": "DEEP",
+      "hopDetail": [
+        {
+          "from": "yXLM",
+          "to": "XLM",
+          "need": 8969.5039,
+          "bestPrice": 1.0006604,
+          "bookDepth": 3186886.499179799,
+          "poolDepth": 13493.074818486115,
+          "poolCount": 1,
+          "headroomRatio": 356.80675427303015
+        },
+        {
+          "from": "XLM",
+          "to": "USDC",
+          "need": 1000,
+          "bestPrice": 8.9695039,
+          "bookDepth": 121148.31682379999,
+          "poolDepth": 6505.429371640668,
+          "poolCount": 1,
+          "headroomRatio": 127.65374619544066
+        }
+      ]
+    },
+    {
+      "pair": "yXLM->USDC",
+      "levelUsd": 10000,
+      "destAmount": "10000.0000000",
+      "pathFound": true,
+      "recordsReturned": 2,
+      "hops": 2,
+      "path": [
+        "yXLM",
+        "XLM",
+        "USDC"
+      ],
+      "sourceAmount": "89877.2772274",
+      "walkedSourceEstimate": 89754.27360375557,
+      "thinnestHop": 1,
+      "headroomRatio": 12.765374619544065,
+      "verdict": "DEEP",
+      "hopDetail": [
+        {
+          "from": "yXLM",
+          "to": "XLM",
+          "need": 89695.03899999999,
+          "bestPrice": 1.0006604,
+          "bookDepth": 3186886.499179799,
+          "poolDepth": 13493.074818486115,
+          "poolCount": 1,
+          "headroomRatio": 35.680675427303015
+        },
+        {
+          "from": "XLM",
+          "to": "USDC",
+          "need": 10000,
+          "bestPrice": 8.9695039,
+          "bookDepth": 121148.31682379999,
+          "poolDepth": 6505.429371640668,
+          "poolCount": 1,
+          "headroomRatio": 12.765374619544065
+        }
+      ]
+    },
+    {
+      "pair": "VELO->USDC",
+      "levelUsd": 10,
+      "destAmount": "10.0000000",
+      "pathFound": true,
+      "recordsReturned": 3,
+      "hops": 3,
+      "path": [
+        "VELO",
+        "SHX",
+        "XLM",
+        "USDC"
+      ],
+      "sourceAmount": "6651.7615052",
+      "walkedSourceEstimate": 6531.843979549915,
+      "thinnestHop": 0,
+      "headroomRatio": 0.5925670012970138,
+      "verdict": "THIN",
+      "hopDetail": [
+        {
+          "from": "VELO",
+          "to": "SHX",
+          "need": 3608.7535798618314,
+          "bestPrice": 1.81,
+          "bookDepth": 0.0021088,
+          "poolDepth": 2138.426178438589,
+          "poolCount": 1,
+          "headroomRatio": 0.5925670012970138
+        },
+        {
+          "from": "SHX",
+          "to": "XLM",
+          "need": 89.709431,
+          "bestPrice": 40.227137098459934,
+          "bookDepth": 13614.2520411,
+          "poolDepth": 20156.88861149922,
+          "poolCount": 1,
+          "headroomRatio": 376.4502826085166
+        },
+        {
+          "from": "XLM",
+          "to": "USDC",
+          "need": 10,
+          "bestPrice": 8.9709431,
+          "bookDepth": 121160.30339499998,
+          "poolDepth": 6563.637579094735,
+          "poolCount": 1,
+          "headroomRatio": 12772.394097409471
+        }
+      ]
+    },
+    {
+      "pair": "VELO->USDC",
+      "levelUsd": 1000,
+      "destAmount": "1000.0000000",
+      "pathFound": true,
+      "recordsReturned": 2,
+      "hops": 2,
+      "path": [
+        "VELO",
+        "XLM",
+        "USDC"
+      ],
+      "sourceAmount": "672196.1220586",
+      "walkedSourceEstimate": 665666.4800616655,
+      "thinnestHop": 0,
+      "headroomRatio": 2.652558186145737,
+      "verdict": "ADEQUATE",
+      "hopDetail": [
+        {
+          "from": "VELO",
+          "to": "XLM",
+          "need": 8970.9431,
+          "bestPrice": 74.20250832509076,
+          "bookDepth": 19770.7289362,
+          "poolDepth": 4025.219621152617,
+          "poolCount": 1,
+          "headroomRatio": 2.652558186145737
+        },
+        {
+          "from": "XLM",
+          "to": "USDC",
+          "need": 1000,
+          "bestPrice": 8.9709431,
+          "bookDepth": 121160.30339499998,
+          "poolDepth": 6563.637579094735,
+          "poolCount": 1,
+          "headroomRatio": 127.72394097409472
+        }
+      ]
+    },
+    {
+      "pair": "VELO->USDC",
+      "levelUsd": 10000,
+      "destAmount": "10000.0000000",
+      "pathFound": true,
+      "recordsReturned": 1,
+      "hops": 2,
+      "path": [
+        "VELO",
+        "XLM",
+        "USDC"
+      ],
+      "sourceAmount": "8538026.2448290",
+      "walkedSourceEstimate": 6657560.647499664,
+      "thinnestHop": 0,
+      "headroomRatio": 0.26522012557159785,
+      "verdict": "THIN",
+      "hopDetail": [
+        {
+          "from": "VELO",
+          "to": "XLM",
+          "need": 89721.504,
+          "bestPrice": 74.20250832509076,
+          "bookDepth": 19770.7289362,
+          "poolDepth": 4025.219621152617,
+          "poolCount": 1,
+          "headroomRatio": 0.26522012557159785
+        },
+        {
+          "from": "XLM",
+          "to": "USDC",
+          "need": 10000,
+          "bestPrice": 8.9721504,
+          "bookDepth": 121142.07945299998,
+          "poolDepth": 6612.455826510442,
+          "poolCount": 1,
+          "headroomRatio": 12.775453527951043
+        }
+      ]
+    },
+    {
+      "pair": "SHX->USDC",
+      "levelUsd": 10,
+      "destAmount": "10.0000000",
+      "pathFound": true,
+      "recordsReturned": 2,
+      "hops": 2,
+      "path": [
+        "SHX",
+        "XLM",
+        "USDC"
+      ],
+      "sourceAmount": "3609.3975518",
+      "walkedSourceEstimate": 3609.239242088022,
+      "thinnestHop": 0,
+      "headroomRatio": 376.3996267461056,
+      "verdict": "DEEP",
+      "hopDetail": [
+        {
+          "from": "SHX",
+          "to": "XLM",
+          "need": 89.72150400000001,
+          "bestPrice": 40.227137098459934,
+          "bookDepth": 13614.2520052,
+          "poolDepth": 20156.88861149922,
+          "poolCount": 1,
+          "headroomRatio": 376.3996267461056
+        },
+        {
+          "from": "XLM",
+          "to": "USDC",
+          "need": 10,
+          "bestPrice": 8.9721504,
+          "bookDepth": 121142.07945299998,
+          "poolDepth": 6612.455826510442,
+          "poolCount": 1,
+          "headroomRatio": 12775.453527951042
+        }
+      ]
+    },
+    {
+      "pair": "SHX->USDC",
+      "levelUsd": 1000,
+      "destAmount": "1000.0000000",
+      "pathFound": true,
+      "recordsReturned": 2,
+      "hops": 2,
+      "path": [
+        "SHX",
+        "XLM",
+        "USDC"
+      ],
+      "sourceAmount": "362534.7117826",
+      "walkedSourceEstimate": 360947.3082435975,
+      "thinnestHop": 0,
+      "headroomRatio": 3.763752412278105,
+      "verdict": "ADEQUATE",
+      "hopDetail": [
+        {
+          "from": "SHX",
+          "to": "XLM",
+          "need": 8972.7317,
+          "bestPrice": 40.227137098459934,
+          "bookDepth": 13614.251969100002,
+          "poolDepth": 20156.88861149922,
+          "poolCount": 1,
+          "headroomRatio": 3.763752412278105
+        },
+        {
+          "from": "XLM",
+          "to": "USDC",
+          "need": 1000,
+          "bestPrice": 8.9727317,
+          "bookDepth": 121114.03250059998,
+          "poolDepth": 6635.957693923032,
+          "poolCount": 1,
+          "headroomRatio": 127.74999019452301
+        }
+      ]
+    },
+    {
+      "pair": "SHX->USDC",
+      "levelUsd": 10000,
+      "destAmount": "10000.0000000",
+      "pathFound": true,
+      "recordsReturned": 2,
+      "hops": 2,
+      "path": [
+        "SHX",
+        "XLM",
+        "USDC"
+      ],
+      "sourceAmount": "3777680.7594269",
+      "walkedSourceEstimate": 3609473.0824359753,
+      "thinnestHop": 0,
+      "headroomRatio": 0.3763752412278105,
+      "verdict": "THIN",
+      "hopDetail": [
+        {
+          "from": "SHX",
+          "to": "XLM",
+          "need": 89727.31700000001,
+          "bestPrice": 40.227137098459934,
+          "bookDepth": 13614.251969100002,
+          "poolDepth": 20156.88861149922,
+          "poolCount": 1,
+          "headroomRatio": 0.3763752412278105
+        },
+        {
+          "from": "XLM",
+          "to": "USDC",
+          "need": 10000,
+          "bestPrice": 8.9727317,
+          "bookDepth": 121114.03250059998,
+          "poolDepth": 6635.957693923032,
+          "poolCount": 1,
+          "headroomRatio": 12.7749990194523
+        }
+      ]
+    },
+    {
+      "pair": "XRP->USDC",
+      "levelUsd": 10,
+      "destAmount": "10.0000000",
+      "pathFound": true,
+      "recordsReturned": 2,
+      "hops": 2,
+      "path": [
+        "XRP",
+        "XLM",
+        "USDC"
+      ],
+      "sourceAmount": "13.3363726",
+      "walkedSourceEstimate": 13.325641223897598,
+      "thinnestHop": 0,
+      "headroomRatio": 815.3413330867531,
+      "verdict": "DEEP",
+      "hopDetail": [
+        {
+          "from": "XRP",
+          "to": "XLM",
+          "need": 89.72142399999998,
+          "bestPrice": 0.1485224,
+          "bookDepth": 69412.9885218,
+          "poolDepth": 3740.596928801795,
+          "poolCount": 1,
+          "headroomRatio": 815.3413330867531
+        },
+        {
+          "from": "XLM",
+          "to": "USDC",
+          "need": 10,
+          "bestPrice": 8.9721424,
+          "bookDepth": 121121.05218029999,
+          "poolDepth": 6612.132371838088,
+          "poolCount": 1,
+          "headroomRatio": 12773.318455213808
+        }
+      ]
+    },
+    {
+      "pair": "XRP->USDC",
+      "levelUsd": 1000,
+      "destAmount": "1000.0000000",
+      "pathFound": true,
+      "recordsReturned": 2,
+      "hops": 2,
+      "path": [
+        "XRP",
+        "XLM",
+        "USDC"
+      ],
+      "sourceAmount": "1337.7488607",
+      "walkedSourceEstimate": 1332.5641223897599,
+      "thinnestHop": 0,
+      "headroomRatio": 8.153413330867531,
+      "verdict": "DEEP",
+      "hopDetail": [
+        {
+          "from": "XRP",
+          "to": "XLM",
+          "need": 8972.142399999999,
+          "bestPrice": 0.1485224,
+          "bookDepth": 69412.9885218,
+          "poolDepth": 3740.596928801795,
+          "poolCount": 1,
+          "headroomRatio": 8.153413330867531
+        },
+        {
+          "from": "XLM",
+          "to": "USDC",
+          "need": 1000,
+          "bestPrice": 8.9721424,
+          "bookDepth": 121121.05218029999,
+          "poolDepth": 6612.132371838088,
+          "poolCount": 1,
+          "headroomRatio": 127.73318455213807
+        }
+      ]
+    },
+    {
+      "pair": "XRP->USDC",
+      "levelUsd": 10000,
+      "destAmount": "10000.0000000",
+      "pathFound": true,
+      "recordsReturned": 2,
+      "hops": 2,
+      "path": [
+        "XRP",
+        "XLM",
+        "USDC"
+      ],
+      "sourceAmount": "13540.7579674",
+      "walkedSourceEstimate": 13325.641223897599,
+      "thinnestHop": 0,
+      "headroomRatio": 0.8153413327869361,
+      "verdict": "THIN",
+      "hopDetail": [
+        {
+          "from": "XRP",
+          "to": "XLM",
+          "need": 89721.424,
+          "bestPrice": 0.1485224,
+          "bookDepth": 69412.9884949,
+          "poolDepth": 3740.596928801795,
+          "poolCount": 1,
+          "headroomRatio": 0.8153413327869361
+        },
+        {
+          "from": "XLM",
+          "to": "USDC",
+          "need": 10000,
+          "bestPrice": 8.9721424,
+          "bookDepth": 121132.04934689999,
+          "poolDepth": 6612.132371838088,
+          "poolCount": 1,
+          "headroomRatio": 12.774418171873808
+        }
+      ]
+    },
+    {
+      "pair": "BTC->USDC",
+      "levelUsd": 10,
+      "destAmount": "10.0000000",
+      "pathFound": true,
+      "recordsReturned": 1,
+      "hops": 1,
+      "path": [
+        "BTC",
+        "USDC"
+      ],
+      "sourceAmount": "0.0002231",
+      "walkedSourceEstimate": 0.00022295091595154782,
+      "thinnestHop": 0,
+      "headroomRatio": 70.43887113372031,
+      "verdict": "DEEP",
+      "hopDetail": [
+        {
+          "from": "BTC",
+          "to": "USDC",
+          "need": 10,
+          "bestPrice": 0.000022295091595154783,
+          "bookDepth": 372.65542260000007,
+          "poolDepth": 331.7332887372031,
+          "poolCount": 1,
+          "headroomRatio": 70.43887113372031
+        }
+      ]
+    },
+    {
+      "pair": "BTC->USDC",
+      "levelUsd": 1000,
+      "destAmount": "1000.0000000",
+      "pathFound": true,
+      "recordsReturned": 3,
+      "hops": 3,
+      "path": [
+        "BTC",
+        "BTCLN",
+        "XLM",
+        "USDC"
+      ],
+      "sourceAmount": "0.0227428",
+      "walkedSourceEstimate": 0,
+      "thinnestHop": 1,
+      "headroomRatio": 0.619959105414093,
+      "verdict": "THIN",
+      "hopDetail": [
+        {
+          "from": "BTC",
+          "to": "BTCLN",
+          "need": 2211303.396002727,
+          "bestPrice": 0,
+          "bookDepth": 33334704.8865271,
+          "poolDepth": 0,
+          "poolCount": 1,
+          "headroomRatio": 15.074686244675757
+        },
+        {
+          "from": "BTCLN",
+          "to": "XLM",
+          "need": 8972.142399999999,
+          "bestPrice": 246.4632523,
+          "bookDepth": 0.2145374,
+          "poolDepth": 5562.146838551853,
+          "poolCount": 1,
+          "headroomRatio": 0.619959105414093
+        },
+        {
+          "from": "XLM",
+          "to": "USDC",
+          "need": 1000,
+          "bestPrice": 8.9721424,
+          "bookDepth": 121132.04934689999,
+          "poolDepth": 6612.132371838088,
+          "poolCount": 1,
+          "headroomRatio": 127.74418171873808
+        }
+      ]
+    },
+    {
+      "pair": "BTC->USDC",
+      "levelUsd": 10000,
+      "destAmount": "10000.0000000",
+      "pathFound": true,
+      "recordsReturned": 2,
+      "hops": 3,
+      "path": [
+        "BTC",
+        "BTCLN",
+        "XLM",
+        "USDC"
+      ],
+      "sourceAmount": "0.2678617",
+      "walkedSourceEstimate": 0,
+      "thinnestHop": 1,
+      "headroomRatio": 0.06199190586704741,
+      "verdict": "THIN",
+      "hopDetail": [
+        {
+          "from": "BTC",
+          "to": "BTCLN",
+          "need": 22114462.461037602,
+          "bestPrice": 0,
+          "bookDepth": 33334704.8865271,
+          "poolDepth": 0,
+          "poolCount": 1,
+          "headroomRatio": 1.5073712483519732
+        },
+        {
+          "from": "BTCLN",
+          "to": "XLM",
+          "need": 89727.21999999999,
+          "bestPrice": 246.4632523,
+          "bookDepth": 0.2145374,
+          "poolDepth": 5562.146838551853,
+          "poolCount": 1,
+          "headroomRatio": 0.06199190586704741
+        },
+        {
+          "from": "XLM",
+          "to": "USDC",
+          "need": 10000,
+          "bestPrice": 8.972722,
+          "bookDepth": 121129.4407379,
+          "poolDepth": 6635.565543188481,
+          "poolCount": 1,
+          "headroomRatio": 12.776500628108849
+        }
+      ]
+    },
+    {
+      "pair": "USDC->PYUSD",
+      "levelUsd": 10,
+      "destAmount": "10.0070531",
+      "pathFound": true,
+      "recordsReturned": 1,
+      "hops": 1,
+      "path": [
+        "USDC",
+        "PYUSD"
+      ],
+      "sourceAmount": "10.0000001",
+      "walkedSourceEstimate": 10.00000012897512,
+      "thinnestHop": 0,
+      "headroomRatio": 3614.634102400549,
+      "verdict": "DEEP",
+      "hopDetail": [
+        {
+          "from": "USDC",
+          "to": "PYUSD",
+          "need": 10.0070531,
+          "bestPrice": 0.9992952,
+          "bookDepth": 36171.7693514,
+          "poolDepth": 0.0660483931328999,
+          "poolCount": 1,
+          "headroomRatio": 3614.634102400549
+        }
+      ]
+    },
+    {
+      "pair": "USDC->PYUSD",
+      "levelUsd": 1000,
+      "destAmount": "1000.7053070",
+      "pathFound": true,
+      "recordsReturned": 1,
+      "hops": 1,
+      "path": [
+        "USDC",
+        "PYUSD"
+      ],
+      "sourceAmount": "1000.0000013",
+      "walkedSourceEstimate": 1000.0000098996264,
+      "thinnestHop": 0,
+      "headroomRatio": 36.146341132368086,
+      "verdict": "DEEP",
+      "hopDetail": [
+        {
+          "from": "USDC",
+          "to": "PYUSD",
+          "need": 1000.705307,
+          "bestPrice": 0.9992952,
+          "bookDepth": 36171.7693514,
+          "poolDepth": 0.0660483931328999,
+          "poolCount": 1,
+          "headroomRatio": 36.146341132368086
+        }
+      ]
+    },
+    {
+      "pair": "USDC->PYUSD",
+      "levelUsd": 10000,
+      "destAmount": "10007.0530700",
+      "pathFound": true,
+      "recordsReturned": 1,
+      "hops": 1,
+      "path": [
+        "USDC",
+        "PYUSD"
+      ],
+      "sourceAmount": "10002.6773972",
+      "walkedSourceEstimate": 10000.000098996265,
+      "thinnestHop": 0,
+      "headroomRatio": 3.6146341132368085,
+      "verdict": "ADEQUATE",
+      "hopDetail": [
+        {
+          "from": "USDC",
+          "to": "PYUSD",
+          "need": 10007.05307,
+          "bestPrice": 0.9992952,
+          "bookDepth": 36171.7693514,
+          "poolDepth": 0.0660483931328999,
+          "poolCount": 1,
+          "headroomRatio": 3.6146341132368085
+        }
+      ]
+    },
+    {
+      "pair": "USDC->CETES",
+      "levelUsd": 10,
+      "destAmount": "166.3986873",
+      "pathFound": true,
+      "recordsReturned": 1,
+      "hops": 1,
+      "path": [
+        "USDC",
+        "CETES"
+      ],
+      "sourceAmount": "10.0025029",
+      "walkedSourceEstimate": 10.00250797137141,
+      "thinnestHop": 0,
+      "headroomRatio": 9656.48694471774,
+      "verdict": "DEEP",
+      "hopDetail": [
+        {
+          "from": "USDC",
+          "to": "CETES",
+          "need": 166.3986873,
+          "bestPrice": 0.0601117,
+          "bookDepth": 1606824.691787,
+          "poolDepth": 2.059743619700953,
+          "poolCount": 1,
+          "headroomRatio": 9656.48694471774
+        }
+      ]
+    },
+    {
+      "pair": "USDC->CETES",
+      "levelUsd": 1000,
+      "destAmount": "16639.8687260",
+      "pathFound": true,
+      "recordsReturned": 1,
+      "hops": 1,
+      "path": [
+        "USDC",
+        "CETES"
+      ],
+      "sourceAmount": "1000.2502895",
+      "walkedSourceEstimate": 1000.2507968966942,
+      "thinnestHop": 0,
+      "headroomRatio": 96.5648694703903,
+      "verdict": "DEEP",
+      "hopDetail": [
+        {
+          "from": "USDC",
+          "to": "CETES",
+          "need": 16639.868726,
+          "bestPrice": 0.0601117,
+          "bookDepth": 1606824.691787,
+          "poolDepth": 2.059743619700953,
+          "poolCount": 1,
+          "headroomRatio": 96.5648694703903
+        }
+      ]
+    },
+    {
+      "pair": "USDC->CETES",
+      "levelUsd": 10000,
+      "destAmount": "166398.6872600",
+      "pathFound": true,
+      "recordsReturned": 1,
+      "hops": 1,
+      "path": [
+        "USDC",
+        "CETES"
+      ],
+      "sourceAmount": "10004.7353339",
+      "walkedSourceEstimate": 10002.507968966942,
+      "thinnestHop": 0,
+      "headroomRatio": 9.65648694703903,
+      "verdict": "DEEP",
+      "hopDetail": [
+        {
+          "from": "USDC",
+          "to": "CETES",
+          "need": 166398.68726,
+          "bestPrice": 0.0601117,
+          "bookDepth": 1606824.691787,
+          "poolDepth": 2.059743619700953,
+          "poolCount": 1,
+          "headroomRatio": 9.65648694703903
+        }
+      ]
+    }
+  ]
+}
