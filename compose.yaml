@@ -1,0 +1,30 @@
+services:
+  pathfy:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      PATHFY_NETWORKS: testnet,mainnet
+      # Mainnet is only read (paths, order books, accounts). Set to e.g. 30 to refresh the corridor map.
+      CORRIDOR_REFRESH_MIN: "0"
+    volumes:
+      - state:/app/state
+
+  # Optional: a fresh testnet settlement and a deliberate failure, through the running API.
+  #   docker compose run --rm demo
+  demo:
+    build: .
+    profiles: ["demo"]
+    depends_on:
+      pathfy:
+        condition: service_healthy
+    environment:
+      PATHFY_URL: http://pathfy:3000
+      PUBLIC_URL: http://localhost:3000
+    volumes:
+      - wallet:/app/.pathfy
+    command: ["sh", "-c", "test -f .pathfy/testnet.json || npx tsx scripts/testnet-setup.ts; npx tsx scripts/api-e2e.ts"]
+
+volumes:
+  state:
+  wallet:
