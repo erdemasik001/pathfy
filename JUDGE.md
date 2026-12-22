@@ -5,7 +5,7 @@ You need Docker, plus `curl`, `jq` and `shasum` for step 3. Mainnet is only read
 ## 1. Start it
 
 ```bash
-git clone <this repo> pathfy && cd pathfy
+git clone https://github.com/erdemasik001/pathfy.git && cd pathfy
 docker compose up --build
 ```
 
