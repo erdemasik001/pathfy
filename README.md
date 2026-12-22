@@ -136,7 +136,7 @@ src/
   corridors/   Phase 0 mainnet measurement
   store/       SQLite
   api/         Fastify server, metrics
-  explorer/    server-rendered HTML, no client JS
+  explorer/    server-rendered HTML; works without client JS
 public/        icons and font; credits in public/CREDITS.md
   cli.ts
 scripts/       testnet setup, scenarios, end-to-end runs (split, strict send, watch, memo)

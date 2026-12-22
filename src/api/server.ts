@@ -300,6 +300,7 @@ export function buildApp(deps: AppDeps): { app: FastifyInstance; metrics: Metric
 
   // The explorer's form: same rules as POST /quote, answered with a page. It takes no key and signs nothing.
   app.addContentTypeParser("application/x-www-form-urlencoded", { parseAs: "string" }, (_req, body, done) => done(null, Object.fromEntries(new URLSearchParams(body as string))));
+  app.get("/check", async (_req, reply) => reply.redirect("/", 302));
   app.post("/check", async (req, reply) => {
     const f = (req.body ?? {}) as pages.FormValues;
     const t = (k: keyof pages.FormValues) => String(f[k] ?? "").trim();

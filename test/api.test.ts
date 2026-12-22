@@ -222,7 +222,7 @@ describe("explorer", () => {
   it("renders a quote page with every check and the hash", async () => {
     const { app: a } = app();
     store.saveQuote(FAIL_Q);
-    const html = (await a.inject({ url: `/quotes/${FAIL_Q.id}` })).body;
+    const html = (await a.inject({ url: `/quotes/${FAIL_Q.id}` })).body.replaceAll("<wbr>", "");
     for (const c of FAIL_Q.checks) expect(html).toContain(c.id);
     expect(html).toContain(FAIL_Q.canonicalHash);
     expect(html).toContain("PATH_PAYMENT_STRICT_RECEIVE_NO_TRUST");

@@ -1,5 +1,5 @@
 /**
- * Server-rendered explorer pages. No client framework, no JS required.
+ * Server-rendered explorer pages. No client framework; everything works without JS.
  */
 import { assetName, assetParam, type AssetRef } from "../assets.js";
 import { ASSETS } from "../corridors/assets.js";
@@ -19,7 +19,7 @@ const chain = (src: AssetRef, path: Array<{ asset: AssetRef }>, dst: AssetRef) =
   `<span class="chain">${[src, ...path.map((h) => h.asset), dst].map((a) => esc(assetName(a))).join("<i>→</i>")}</span>`;
 
 const chainsOf = (q: Quote) =>
-  q.legs?.length ? q.legs.map((l) => chain(q.source.asset, l.path, q.destination.asset)).join(' <span class="muted">+</span> ') : chain(q.source.asset, q.path, q.destination.asset);
+  q.legs?.length ? q.legs.map((l) => chain(q.source.asset, l.path, q.destination.asset)).join('<span class="muted plus">+</span>') : chain(q.source.asset, q.path, q.destination.asset);
 
 /** "21 Dec 2026, 22:14 UTC" */
 function when(iso: string): string {
@@ -32,6 +32,21 @@ function when(iso: string): string {
   );
   return `${p.day} ${p.month} ${p.year}, ${p.hour}:${p.minute} UTC`;
 }
+
+/**
+ * A table whose rows become labelled lists on a phone. A heading starting with ">" is a right-aligned number column.
+ * Cells are trusted HTML: callers escape.
+ */
+function table(heads: string[], rows: string[][], cls = ""): string {
+  const num = (h: string) => (h.startsWith(">") ? ' class="num"' : "");
+  const text = (h: string) => esc(h.replace(/^>/, ""));
+  return `<div class="scroll"><table class="stack ${cls}"><thead><tr>${heads.map((h) => `<th${num(h)}>${text(h)}</th>`).join("")}</tr></thead><tbody>${rows
+    .map((r) => `<tr>${r.map((c, i) => (c ? `<td${num(heads[i]!)}${text(heads[i]!) ? ` data-l="${text(heads[i]!)}"` : ""}><span>${c}</span></td>` : "<td></td>")).join("")}</tr>`)
+    .join("")}</tbody></table></div>`;
+}
+
+/** Result codes may only wrap between their words. */
+const code = (s: string) => esc(s).replace(/_/g, "_<wbr>");
 
 /** Drop trailing zeros and group thousands: "1000.5000000" → "1,000.5". */
 function amt(s: string | number | null | undefined): string {
@@ -50,7 +65,7 @@ function explorerTx(network: string, hash: string): string {
 
 export function errorPage(status: number, message: string, shell: Shell): string {
   const title = status === 404 ? "Not found" : status >= 500 ? "Something went wrong" : "That did not work";
-  return layout(`Error ${status}`, `<h1>${title}</h1><p class="lead">${esc(message)}</p><p style="margin-top:20px"><a href="/">Back to the start</a></p>`, shell);
+  return layout(`Error ${status}`, `<div class="card"><h1>${title}</h1><p class="lead">${esc(message)}</p><p style="margin-top:20px"><a href="/">Back to the start</a></p></div>`, shell);
 }
 
 // ---------------- home ----------------
@@ -187,7 +202,7 @@ ${proofCards(receipts)}
 <section class="card" id="receipts"><h2>Recent receipts</h2>${rlist}</section></div>
 <section class="card sec" id="quotes"><div class="head"><h2>Recent quotes</h2></div>${qlist}</section>`,
     shell,
-    true,
+    "check",
   );
 }
 
@@ -200,7 +215,7 @@ function checksTable(checks: PreflightCheck[], mode: string): string {
   return `<table class="stack"><thead><tr><th>Status</th><th>Check</th><th>What the ledger says</th></tr></thead><tbody>
 ${sorted
   .map(
-    (c) => `<tr><td>${pill(c.status)}</td><td><b>${esc(c.id)}</b><div class="code">${esc(c.maps_to.startsWith("SEP") ? c.maps_to : prefix + c.maps_to)}</div></td>
+    (c) => `<tr><td>${pill(c.status)}</td><td><b>${code(c.id)}</b><div class="code">${code(c.maps_to.startsWith("SEP") ? c.maps_to : prefix + c.maps_to)}</div></td>
 <td style="overflow-wrap:anywhere">${esc(c.evidence)}${c.remedy && c.status !== "PASS" ? `<div class="fixrow">${esc(c.remedy)}</div>` : ""}</td></tr>`,
   )
   .join("\n")}</tbody></table>`;
@@ -212,12 +227,17 @@ function liveSection(w: WatchResult | null, q: Quote): string {
   const receive = q.mode === "strict_receive";
   return `<section class="card sec"><div class="head"><h2>Does it still hold?</h2><span class="muted">${esc(w.secondsLeft)} s left</span></div>
 <p><span class="pill ${cls}">${esc(w.status.replace("_", " "))}</span> ${esc(w.message)}</p>
-<div class="scroll"><table><thead><tr><th>Path</th><th class="num">Quoted</th><th class="num">Now</th><th class="num">${receive ? "sendMax" : "destMin"}</th><th class="num">Allowance used</th><th>Depth now</th></tr></thead><tbody>${w.legs
-    .map(
-      (l) =>
-        `<tr><td>${chain(q.source.asset, l.path, q.destination.asset)}</td><td class="num">${esc(amt(l.quoted))}</td><td class="num">${esc(amt(l.current))}${l.priceSource === "book-walk" ? ' <span class="muted small">book walk</span>' : ""}</td><td class="num">${esc(amt(l.bound))}</td><td class="num">${l.allowanceUsed === null ? "—" : `${Math.round(l.allowanceUsed * 100)}%`}</td><td>${pill(l.depthVerdict)} ${esc(l.headroomRatio)}×</td></tr>`,
-    )
-    .join("")}</tbody></table></div><p class="note">Priced again at ledger ${esc(w.ledger)}. Reload the page to check again while the quote is open.</p></section>`;
+${table(
+    ["Path", ">Quoted", ">Now", receive ? ">sendMax" : ">destMin", ">Allowance used", "Depth now"],
+    w.legs.map((l) => [
+      chain(q.source.asset, l.path, q.destination.asset),
+      esc(amt(l.quoted)),
+      esc(amt(l.current)) + (l.priceSource === "book-walk" ? ' <span class="muted small">book walk</span>' : ""),
+      esc(amt(l.bound)),
+      l.allowanceUsed === null ? "—" : `${Math.round(l.allowanceUsed * 100)}%`,
+      `${pill(l.depthVerdict)} ${esc(l.headroomRatio)}×`,
+    ]),
+  )}<p class="note">Priced again at ledger ${esc(w.ledger)}. Reload the page to check again while the quote is open.</p></section>`;
 }
 
 /** The verdict in one sentence, with the check that decided it. */
@@ -240,20 +260,30 @@ export function quotePage(q: Quote, receipts: Receipt[], live: WatchResult | nul
   const expired = Date.parse(q.validUntil) <= Date.now();
   const alts =
     q.alternatives.length > 1
-      ? `<section class="card sec"><div class="head"><h2>Paths measured</h2></div><div class="scroll"><table><thead><tr><th>Path</th><th class="num">Pays ${esc(src)}</th><th class="num">Delivers ${esc(dst)}</th><th class="num">Headroom</th><th>Depth</th><th></th></tr></thead><tbody>${q.alternatives
-          .map(
-            (a) =>
-              `<tr><td>${chain(q.source.asset, a.path, q.destination.asset)}</td><td class="num">${esc(amt(a.sourceAmount))}</td><td class="num">${esc(amt(a.destAmount))}</td><td class="num">${esc(a.headroomRatio)}×</td><td>${pill(a.depthVerdict)}</td><td>${a.chosen ? "<b>Chosen</b>" : ""}</td></tr>`,
-          )
-          .join("")}</tbody></table></div><p class="note">Pathfy skips THIN paths when it can. Among the rest it picks the ${receive ? "lowest sendMax" : "highest destMin"} after each path's own slippage.</p></section>`
+      ? `<section class="card sec"><div class="head"><h2>Paths measured</h2></div>${table(
+          ["Path", `>Pays ${src}`, `>Delivers ${dst}`, ">Headroom", "Depth", ""],
+          q.alternatives.map((a) => [
+            chain(q.source.asset, a.path, q.destination.asset),
+            esc(amt(a.sourceAmount)),
+            esc(amt(a.destAmount)),
+            `${esc(a.headroomRatio)}×`,
+            pill(a.depthVerdict),
+            a.chosen ? "<b>Chosen</b>" : "",
+          ]),
+        )}<p class="note">Pathfy skips THIN paths when it can. Among the rest it picks the ${receive ? "lowest sendMax" : "highest destMin"} after each path's own slippage.</p></section>`
       : "";
   const legsHtml = q.legs?.length
-    ? `<section class="card sec"><div class="head"><h2>Split into ${q.legs.length} path payments</h2></div><div class="scroll"><table><thead><tr><th>Leg</th><th>Path</th><th class="num">Delivers</th><th class="num">Quoted cost</th><th class="num">sendMax</th><th>Depth</th></tr></thead><tbody>${q.legs
-        .map(
-          (l, i) =>
-            `<tr><td>${i + 1}</td><td>${chain(q.source.asset, l.path, q.destination.asset)}</td><td class="num">${esc(amt(l.destAmount))}</td><td class="num">${esc(amt(l.quotedSourceAmount))}</td><td class="num">${esc(amt(l.sendMax))}</td><td>${pill(l.depth.verdict)} ${esc(l.depth.headroomRatio)}×</td></tr>`,
-        )
-        .join("")}</tbody></table></div><p class="note">One path for the full amount would have crossed the payer's own offer (OFFER_CROSS_SELF). Both legs are in one transaction, so either both settle or neither does.</p></section>`
+    ? `<section class="card sec"><div class="head"><h2>Split into ${q.legs.length} path payments</h2></div>${table(
+        ["Leg", "Path", ">Delivers", ">Quoted cost", ">sendMax", "Depth"],
+        q.legs.map((l, i) => [
+          String(i + 1),
+          chain(q.source.asset, l.path, q.destination.asset),
+          esc(amt(l.destAmount)),
+          esc(amt(l.quotedSourceAmount)),
+          esc(amt(l.sendMax)),
+          `${pill(l.depth.verdict)} ${esc(l.depth.headroomRatio)}×`,
+        ]),
+      )}<p class="note">One path for the full amount would have crossed the payer's own offer (OFFER_CROSS_SELF). Both legs are in one transaction, so either both settle or neither does.</p></section>`
     : "";
   const rlist = receipts.length
     ? `<section class="card sec"><h2>Payments made from this quote</h2><ul class="watch">${receipts
@@ -284,6 +314,7 @@ ${legsHtml}${alts}
 <section class="card sec"><h2>Verify the hash yourself</h2><p class="note">It is the SHA-256 of the quote JSON without <code>id</code> and <code>canonicalHash</code>, with sorted keys, no whitespace and every number written as a string.</p>
 <details><summary>Quote JSON</summary><pre>${esc(JSON.stringify(q, null, 2))}</pre></details></section>`,
     shell,
+    "quotes",
   );
 }
 
@@ -293,7 +324,7 @@ export function receiptPage(r: Receipt, q: Quote, network: string, shell: Shell)
   const src = assetName(q.source.asset);
   const dst = assetName(q.destination.asset);
   const receive = q.mode === "strict_receive";
-  const row = (label: string, quoted: string, actual: string) => `<tr><td>${esc(label)}</td><td class="num">${quoted}</td><td class="num">${actual}</td></tr>`;
+  const row = (label: string, quoted: string, actual: string) => [`<b>${esc(label)}</b>`, quoted, actual];
   const tick = (ok: boolean, label: string) => `<li>${pill(ok ? "yes" : "no")}${label}</li>`;
 
   const predicted = r.explanation.preventedBy ? q.checks.find((c) => c.id === r.explanation.preventedBy) : undefined;
@@ -313,21 +344,28 @@ export function receiptPage(r: Receipt, q: Quote, network: string, shell: Shell)
             a ? `${chain(q.source.asset, a.path, q.destination.asset)}<br>${esc(amt(a.delivered))} for ${esc(amt(a.paid))} ${pill(a.withinBound ? "yes" : "no")}` : "—",
           );
         })
-        .join("")
-    : row("Path", chain(q.source.asset, q.path, q.destination.asset), r.successful ? chain(q.source.asset, r.actualPath, q.destination.asset) : "—");
+    : [row("Path", chain(q.source.asset, q.path, q.destination.asset), r.successful ? chain(q.source.asset, r.actualPath, q.destination.asset) : "—")];
 
-  const sideBySide = `<div class="scroll"><table><thead><tr><th></th><th class="num">Quoted</th><th class="num">On chain</th></tr></thead><tbody>
-${row(`Spent (${src})`, esc(receive ? `${amt(q.quotedSourceAmount)}, at most ${amt(q.sendMax)}` : amt(q.sendAmount)), r.successful ? `<b>${esc(amt(r.actualSourceAmount))}</b>` : "—")}
-${row(`Received (${dst})`, esc(receive ? amt(q.destAmount) : `${amt(q.quotedDestAmount)}, at least ${amt(q.destMin)}`), r.successful ? `<b>${esc(amt(r.actualDestAmount))}</b>` : "—")}
-${legs}</tbody></table></div>`;
+  const sideBySide = table(
+    ["", ">Quoted", ">On chain"],
+    [
+      row(`Spent (${src})`, esc(receive ? `${amt(q.quotedSourceAmount)}, at most ${amt(q.sendMax)}` : amt(q.sendAmount)), r.successful ? `<b>${esc(amt(r.actualSourceAmount))}</b>` : "—"),
+      row(`Received (${dst})`, esc(receive ? amt(q.destAmount) : `${amt(q.quotedDestAmount)}, at least ${amt(q.destMin)}`), r.successful ? `<b>${esc(amt(r.actualDestAmount))}</b>` : "—"),
+      ...legs,
+    ],
+    "wrap",
+  );
 
   const fills = r.fills.length
-    ? `<section class="card sec"><div class="head"><h2>Where the liquidity came from</h2></div><div class="scroll"><table><thead><tr><th>Venue</th><th>Id</th><th class="num">Paid</th><th class="num">Received</th></tr></thead><tbody>${r.fills
-        .map(
-          (f) =>
-            `<tr><td>${f.venue === "liquidity_pool" ? "Liquidity pool" : "Order book"}</td><td class="mono">${esc(f.id.length > 20 ? shortHash(f.id) : f.id)}</td><td class="num">${esc(amt(f.paid.amount))} ${esc(assetName(f.paid.asset))}</td><td class="num">${esc(amt(f.received.amount))} ${esc(assetName(f.received.asset))}</td></tr>`,
-        )
-        .join("")}</tbody></table></div></section>`
+    ? `<section class="card sec"><div class="head"><h2>Where the liquidity came from</h2></div>${table(
+        ["Venue", "Id", ">Paid", ">Received"],
+        r.fills.map((f) => [
+          f.venue === "liquidity_pool" ? "Liquidity pool" : "Order book",
+          `<span class="mono">${esc(f.id.length > 20 ? shortHash(f.id) : f.id)}</span>`,
+          `${esc(amt(f.paid.amount))} ${esc(assetName(f.paid.asset))}`,
+          `${esc(amt(f.received.amount))} ${esc(assetName(f.received.asset))}`,
+        ]),
+      )}</section>`
     : "";
 
   const mism = r.mismatches.length ? `<p class="err">${esc(r.mismatches.join("; "))}</p>` : "";
@@ -343,10 +381,11 @@ ${legs}</tbody></table></div>`;
     `Receipt ${r.txHash.slice(0, 12)}`,
     `${hero}
 <section class="card sec" style="margin-top:20px"><div class="head"><h2>Which quote did this payment execute?</h2>${link}</div>${proof}${mism}
-<dl class="meta"><div><dt>Transaction</dt><dd class="hash">${esc(r.txHash)}</dd></div><div><dt>Recorded</dt><dd>${esc(when(r.settledAt))}, ${esc(network)} ledger ${esc(r.ledger)}. <a href="${esc(explorerTx(network, r.txHash))}">See it on stellar.expert</a></dd></div><div><dt>Result code</dt><dd class="hash">${esc(r.resultCode)}</dd></div></dl></section>
+<dl class="meta"><div><dt>Transaction</dt><dd class="hash">${esc(r.txHash)}</dd></div><div><dt>Recorded</dt><dd>${esc(when(r.settledAt))}, ${esc(network)} ledger ${esc(r.ledger)}. <a href="${esc(explorerTx(network, r.txHash))}">See it on stellar.expert</a></dd></div><div><dt>Result code</dt><dd class="hash">${code(r.resultCode)}</dd></div></dl></section>
 <section class="card sec"><div class="head"><h2>Quoted and settled</h2></div>${sideBySide}</section>
 ${fills}
-<details><summary>Receipt JSON</summary><pre>${esc(JSON.stringify(r, null, 2))}</pre></details>`,
+<section class="card sec"><details style="margin:0"><summary>Receipt JSON</summary><pre>${esc(JSON.stringify(r, null, 2))}</pre></details></section>`,
     shell,
+    "receipts",
   );
 }
