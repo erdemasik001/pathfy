@@ -79,15 +79,21 @@ async function seedReceipts(store: Store, clients: Partial<Record<Network, Horiz
   return n;
 }
 
+/** Reference data shipped with the repository. With no clients, receipts come from their files. */
+export async function seed(store: Store, clients: Partial<Record<Network, HorizonClient>>) {
+  const rounds = await seedCorridors(store, (process.env.CORRIDOR_SEED_DIRS ?? "data/corridors-short,data/corridors").split(","));
+  const quotes = await seedFixtures(store, ["data/e2e", "data/quotes"]);
+  const receipts = await seedReceipts(store, clients, "data/e2e");
+  return { rounds, quotes, receipts };
+}
+
 export async function main(): Promise<void> {
   const store = new Store(process.env.PATHFY_DB ?? "data/pathfy.sqlite");
   const networks = (process.env.PATHFY_NETWORKS ?? "testnet,mainnet").split(",").map((s) => s.trim()) as Network[];
   const clients: Partial<Record<Network, HorizonClient>> = {};
   for (const n of networks) clients[n] = clientFor(n);
 
-  const rounds = await seedCorridors(store, (process.env.CORRIDOR_SEED_DIRS ?? "data/corridors-short,data/corridors").split(","));
-  const quotes = await seedFixtures(store, ["data/e2e", "data/quotes"]);
-  const receipts = await seedReceipts(store, clients, "data/e2e");
+  const { rounds, quotes, receipts } = await seed(store, clients);
 
   const { app } = buildApp({ store, clients, logger: true });
   const port = Number(process.env.PORT ?? 3000);

@@ -1,0 +1,16 @@
+# Allow list: the Vercel CLI does not apply .gitignore, and .pathfy/ holds testnet keys.
+/*
+!/api
+!/src
+!/public
+!/data
+/data/*
+!/data/e2e
+!/data/quotes
+!/data/corridors
+!/data/corridors-short
+!/package.json
+!/package-lock.json
+!/tsconfig.json
+!/tsconfig.build.json
+!/vercel.json

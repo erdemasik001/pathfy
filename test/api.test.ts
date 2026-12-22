@@ -184,6 +184,15 @@ describe("GET /receipt/:txHash", () => {
 });
 
 describe("POST /settle", () => {
+  it("never submits to mainnet", async () => {
+    const { app: a, calls } = app();
+    const q: Quote = JSON.parse(readFileSync("data/quotes/xlm-usdc-1000.json", "utf8"));
+    store.saveQuote(q);
+    const res = await a.inject({ method: "POST", url: "/settle", payload: { quoteId: q.id, xdr: SETTLE_TX.envelope_xdr } });
+    expect(res.statusCode).toBe(403);
+    expect(calls).toHaveLength(0);
+  });
+
   it("validates the body and refuses unknown quotes", async () => {
     const { app: a } = app();
     expect((await a.inject({ method: "POST", url: "/settle", payload: { quoteId: "nope", xdr: "x" } })).statusCode).toBe(400);
@@ -278,6 +287,15 @@ describe("explorer", () => {
     const html = (await a.inject({ url: "/" })).body;
     expect(html).toContain("matches its quote");
     expect(html).not.toContain("does not match");
+  });
+
+  it("answers the form with the quote page itself when the store is ephemeral", async () => {
+    store = new Store(":memory:");
+    const { app: a } = buildApp({ store, clients: { testnet: fakeHorizon().client }, ephemeral: true });
+    const payload = new URLSearchParams({ network: "testnet", from: SRC, to: DST, sourceAsset: "XLM", destAsset: `USDC:${ISSUER}`, amount: "10", mode: "receive" }).toString();
+    const res = await a.inject({ method: "POST", url: "/check", headers: { "content-type": "application/x-www-form-urlencoded" }, payload });
+    expect(res.statusCode).toBe(200);
+    expect(res.body).toContain("This payment will settle");
   });
 
   it("serves only the listed static files", async () => {

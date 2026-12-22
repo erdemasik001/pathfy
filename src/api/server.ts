@@ -33,6 +33,8 @@ export interface AppDeps {
   store: Store;
   clients: Partial<Record<Network, HorizonClient>>;
   logger?: boolean;
+  /** The store may not outlive the request (serverless): answer the form with the page, not a redirect. */
+  ephemeral?: boolean;
 }
 
 const G = "^G[A-Z2-7]{55}$";
@@ -177,6 +179,7 @@ export function buildApp(deps: AppDeps): { app: FastifyInstance; metrics: Metric
     const { quoteId, xdr } = req.body as { quoteId: string; xdr: string };
     const q = store.getQuote(quoteId);
     if (!q) throw new HttpError(404, `quote ${quoteId} not found`);
+    if (q.network === "mainnet") throw new HttpError(403, "mainnet is only read: Pathfy submits payments on testnet");
     const c = client(q.network);
     let out;
     try {
@@ -316,7 +319,8 @@ export function buildApp(deps: AppDeps): { app: FastifyInstance; metrics: Metric
     const validate = req.compileValidationSchema(quoteBody);
     if (!validate(body)) return refuse(FIELD_HELP[validate.errors?.[0]?.instancePath?.slice(1) ?? ""] ?? "Fill in every field.");
     try {
-      return reply.redirect(`/quotes/${(await issueQuote(body)).id}`, 303);
+      const q = await issueQuote(body);
+      return deps.ephemeral ? reply.type("text/html").send(await quoteHtml(q)) : reply.redirect(`/quotes/${q.id}`, 303);
     } catch (e) {
       if (e instanceof HttpError && e.statusCode === 400) return refuse(e.message);
       throw e;
@@ -326,12 +330,16 @@ export function buildApp(deps: AppDeps): { app: FastifyInstance; metrics: Metric
   app.get("/quotes/:id", async (req, reply) => {
     const { id } = req.params as { id: string };
     const q = store.getQuote(id);
-    if (!q) throw new HttpError(404, `quote ${id} not found`);
+    if (!q) throw new HttpError(404, `quote ${id} not found${deps.ephemeral ? ". This demo site keeps new quotes only for a short time" : ""}`);
+    return reply.type("text/html").send(await quoteHtml(q));
+  });
+
+  async function quoteHtml(q: Quote): Promise<string> {
     // While the quote can still be signed, show whether its bound holds right now.
     let live: WatchResult | null = null;
     if (Date.parse(q.validUntil) > Date.now()) live = await watchQuote(client(q.network), q).catch(() => null);
-    return reply.type("text/html").send(pages.quotePage(q, store.receiptsForQuote(id), live, shell()));
-  });
+    return pages.quotePage(q, store.receiptsForQuote(q.id), live, shell());
+  }
 
   app.get("/receipts/:txHash", async (req, reply) => {
     const { receipt, network } = await resolveReceipt((req.params as { txHash: string }).txHash);

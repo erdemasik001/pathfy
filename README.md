@@ -2,6 +2,8 @@
 
 **Pathfy proves, before a payment is sent, that a Stellar path payment will settle. Afterwards it proves on-chain which quote the payment executed.**
 
+**Live demo: <https://pathfy-smoky.vercel.app>**
+
 This could only be built on Stellar: there, an atomic multi-asset conversion is a *protocol operation*. On an EVM chain the same payment needs a DEX contract, a router, slippage protection, MEV protection and an approve flow. On Stellar it is one operation, `PathPaymentStrictReceive` or `PathPaymentStrictSend`:
 
 - it routes through up to 5 intermediate assets;
@@ -72,6 +74,10 @@ Measurement method and raw data: [docs/CORRIDORS.md](docs/CORRIDORS.md). The ope
 
 ## Run it
 
+### Live demo
+
+<https://pathfy-smoky.vercel.app> needs no install. It runs the same code on Vercel, with two differences: there is no persistent disk, so a new quote's link stops working after a while, and the reference receipts are loaded from `data/e2e` instead of being rebuilt from Horizon at start. Use Docker to see them read from the chain.
+
 ### Docker
 
 ```bash
@@ -107,7 +113,7 @@ npx tsx src/cli.ts explain op_no_trust
 | `POST` | `/quote` | Body: `from`, `to`, `destAsset`, `destAmount` or `sendAmount`; optional `sourceAsset` (default XLM), `network` (default `testnet`) and `destMemo` (`{type: "id" \| "text", value}`). Supplying `sendMax`, `destMin`, `path` or `slippageBps` is rejected. |
 | `GET` | `/quote/:id` | The quote and the transactions that settled it. |
 | `GET` | `/quote/:id/watch` | Re-prices the quoted path(s) against the current ledger: `HOLDS`, `AT_RISK`, `BREACHED`, `PATH_GONE` or `EXPIRED`. |
-| `POST` | `/settle` | `{ quoteId, xdr }`. The signed envelope must match the stored quote field by field. |
+| `POST` | `/settle` | `{ quoteId, xdr }`. The signed envelope must match the stored quote field by field. Testnet only: a mainnet quote gets 403. |
 | `GET` | `/receipt/:txHash` | Works for transactions this server never saw. It finds the quote through the transaction's `MEMO_HASH`, or through the stored record for a recipient memo. |
 | `GET` | `/corridors` | Mainnet corridor depth map. |
 | `GET` | `/explain/:code` | Cause and remedy for a result code. |
