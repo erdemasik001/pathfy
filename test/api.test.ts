@@ -268,6 +268,18 @@ describe("explorer", () => {
     expect((await post({ ...form, destAsset: "USDC" })).body).toContain("CODE:ISSUER");
   });
 
+  it("shows a receipt saved before memoMatches existed as matching its quote", async () => {
+    const { app: a } = app({ [`/transactions/${SETTLE_TX.hash}`]: SETTLE_TX });
+    store.saveQuote(SETTLE_Q);
+    await a.inject({ url: `/receipts/${SETTLE_TX.hash}` });
+    const { binding: _b, memoMatches: _m, ...old } = store.getReceipt(SETTLE_TX.hash)!.receipt;
+    store.saveReceipt(old as never, "testnet");
+    expect(store.getReceipt(SETTLE_TX.hash)!.receipt).toMatchObject({ binding: "MEMO_HASH", memoMatches: true });
+    const html = (await a.inject({ url: "/" })).body;
+    expect(html).toContain("matches its quote");
+    expect(html).not.toContain("does not match");
+  });
+
   it("serves only the listed static files", async () => {
     const { app: a } = app();
     const svg = await a.inject({ url: "/assets/icons/home.svg" });

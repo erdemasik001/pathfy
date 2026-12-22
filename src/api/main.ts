@@ -72,7 +72,8 @@ async function seedReceipts(store: Store, clients: Partial<Record<Network, Horiz
     if (!q) continue;
     const c = clients[q.network];
     const live = c ? await fetchReceipt(c, q, saved.txHash).catch(() => null) : null;
-    store.saveReceipt(live ?? saved, q.network);
+    // A receipt already read from the chain on an earlier start is better than the file copy.
+    if (live || !store.getReceipt(saved.txHash)) store.saveReceipt(live ?? saved, q.network);
     n[live ? "live" : "cached"]++;
   }
   return n;

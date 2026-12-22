@@ -21,6 +21,12 @@ export interface Counts {
   corridorRounds: number;
 }
 
+/** Receipts written before recipient memos existed carry only memoHashMatches; their tie was always MEMO_HASH. */
+function parseReceipt(json: string): Receipt {
+  const r = JSON.parse(json) as Receipt;
+  return { ...r, binding: r.binding ?? "MEMO_HASH", memoMatches: r.memoMatches ?? r.memoHashMatches };
+}
+
 export class Store {
   private db: DatabaseSync;
 
@@ -104,18 +110,18 @@ export class Store {
     const r = this.db.prepare("SELECT json, network FROM receipts WHERE tx_hash = ?").get(txHash.toLowerCase()) as
       | { json: string; network: string }
       | undefined;
-    return r ? { receipt: JSON.parse(r.json), network: r.network } : null;
+    return r ? { receipt: parseReceipt(r.json), network: r.network } : null;
   }
 
   listReceipts(limit = 50): StoredReceipt[] {
     return (this.db.prepare("SELECT json, network FROM receipts ORDER BY created_at DESC LIMIT ?").all(limit) as Array<{ json: string; network: string }>).map(
-      (r) => ({ receipt: JSON.parse(r.json), network: r.network }),
+      (r) => ({ receipt: parseReceipt(r.json), network: r.network }),
     );
   }
 
   receiptsForQuote(quoteId: string): Receipt[] {
     return (this.db.prepare("SELECT json FROM receipts WHERE quote_id = ? ORDER BY created_at").all(quoteId) as Array<{ json: string }>).map((r) =>
-      JSON.parse(r.json),
+      parseReceipt(r.json),
     );
   }
 
