@@ -172,3 +172,7 @@ test/          vitest, fixtures from real testnet transactions
 - [docs/FINDINGS.md](docs/FINDINGS.md): answered questions, design decisions, testnet observations
 - [docs/JUDGING.md](docs/JUDGING.md): mapping to the judging criteria
 
+
+## License
+
+MIT, see [LICENSE](LICENSE).
