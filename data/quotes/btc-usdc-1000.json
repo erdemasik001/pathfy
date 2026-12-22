@@ -1,0 +1,184 @@
+{
+  "id": "q_75fcb52526e94000",
+  "network": "mainnet",
+  "mode": "strict_receive",
+  "source": {
+    "account": "GDPJALI4AZKUU2W426U5WKMAT6CN3AJRPIIRYR2YM54TL2GDWO5O2MZM",
+    "asset": {
+      "type": "credit_alphanum4",
+      "code": "BTC",
+      "issuer": "GDPJALI4AZKUU2W426U5WKMAT6CN3AJRPIIRYR2YM54TL2GDWO5O2MZM"
+    }
+  },
+  "destination": {
+    "account": "GA2226DVH7XAGTRL7LELZ35V5QEAJDVQZLZOEKEIMXBGHB3CB5FCYYPH",
+    "asset": {
+      "type": "credit_alphanum4",
+      "code": "USDC",
+      "issuer": "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN"
+    }
+  },
+  "destAmount": "1000",
+  "quotedSourceAmount": "0.0228419",
+  "quotedDestAmount": "1000.0000000",
+  "sendMax": "0.0232988",
+  "path": [
+    {
+      "asset": {
+        "type": "credit_alphanum12",
+        "code": "BTCLN",
+        "issuer": "GDPKQ2TSNJOFSEE7XSUXPWRP27H6GFGLWD7JCHNEYYWQVGFA543EVBVT"
+      }
+    },
+    {
+      "asset": {
+        "type": "native"
+      }
+    }
+  ],
+  "slippageBps": 200,
+  "depth": {
+    "thinnestHop": 1,
+    "headroomRatio": 0.6709,
+    "verdict": "THIN",
+    "measuredAt": "2026-12-21T21:24:24.000Z",
+    "ledger": 66119373
+  },
+  "alternatives": [
+    {
+      "path": [
+        {
+          "asset": {
+            "type": "credit_alphanum12",
+            "code": "BTCLN",
+            "issuer": "GDPKQ2TSNJOFSEE7XSUXPWRP27H6GFGLWD7JCHNEYYWQVGFA543EVBVT"
+          }
+        },
+        {
+          "asset": {
+            "type": "native"
+          }
+        }
+      ],
+      "sourceAmount": "0.0228419",
+      "destAmount": "1000.0000000",
+      "depthVerdict": "THIN",
+      "headroomRatio": 0.6709,
+      "chosen": true
+    },
+    {
+      "path": [
+        {
+          "asset": {
+            "type": "native"
+          }
+        }
+      ],
+      "sourceAmount": "0.0229550",
+      "destAmount": "1000.0000000",
+      "depthVerdict": "THIN",
+      "headroomRatio": 0.4219,
+      "chosen": false
+    },
+    {
+      "path": [],
+      "sourceAmount": "0.0231293",
+      "destAmount": "1000.0000000",
+      "depthVerdict": "THIN",
+      "headroomRatio": 0.3379,
+      "chosen": false
+    }
+  ],
+  "checks": [
+    {
+      "id": "INPUT_VALID",
+      "maps_to": "MALFORMED",
+      "status": "PASS",
+      "evidence": "accounts, assets and amount are well-formed (≤ 7 decimals, > 0)"
+    },
+    {
+      "id": "DEST_EXISTS",
+      "maps_to": "NO_DESTINATION",
+      "status": "PASS",
+      "evidence": "account GA22…YYPH exists"
+    },
+    {
+      "id": "DEST_TRUSTLINE",
+      "maps_to": "NO_TRUST",
+      "status": "PASS",
+      "evidence": "trustline USDC present, limit 922337203685.4775807"
+    },
+    {
+      "id": "DEST_AUTHORIZED",
+      "maps_to": "NOT_AUTHORIZED",
+      "status": "PASS",
+      "evidence": "trustline is_authorized=true"
+    },
+    {
+      "id": "DEST_LINE_CAPACITY",
+      "maps_to": "LINE_FULL",
+      "status": "PASS",
+      "evidence": "room = limit ∞ − balance 0.0001090 − buying_liabilities 0.0000000 = 922337203685.4774717; receiving 1000"
+    },
+    {
+      "id": "SRC_TRUSTLINE",
+      "maps_to": "SRC_NO_TRUST",
+      "status": "PASS",
+      "evidence": "source is the BTC issuer"
+    },
+    {
+      "id": "SRC_AUTHORIZED",
+      "maps_to": "SRC_NOT_AUTHORIZED",
+      "status": "PASS",
+      "evidence": "source is the issuer"
+    },
+    {
+      "id": "SRC_BALANCE",
+      "maps_to": "UNDERFUNDED",
+      "status": "PASS",
+      "evidence": "source is the issuer (unlimited supply)"
+    },
+    {
+      "id": "PATH_EXISTS",
+      "maps_to": "TOO_FEW_OFFERS",
+      "status": "PASS",
+      "evidence": "3 path(s) returned; using BTC → BTCLN → XLM → USDC (3 hops), source 0.0228419 → destination 1000.0000000"
+    },
+    {
+      "id": "ISSUERS_EXIST",
+      "maps_to": "NO_ISSUER",
+      "status": "PASS",
+      "evidence": "3 issuer account(s) exist"
+    },
+    {
+      "id": "NO_SELF_CROSS",
+      "maps_to": "OFFER_CROSS_SELF",
+      "status": "PASS",
+      "evidence": "source has 0 open offer(s), none on the crossing side of any hop"
+    },
+    {
+      "id": "SEND_MAX_BOUND",
+      "maps_to": "OVER_SENDMAX",
+      "status": "PASS",
+      "evidence": "sendMax = 0.0228419 × (1 + 200 bps) = 0.0232988 (computed by Pathfy)"
+    },
+    {
+      "id": "PATH_DEPTH",
+      "maps_to": "OVER_SENDMAX",
+      "status": "WARN",
+      "evidence": "thinnest hop 2/3: depth within 2% = 6038 (book 2.664, pools 6036) vs need 9001 → headroom 0.6709 (THIN); slippage 200 bps",
+      "remedy": "Liquidity on hop 2 is thin for this size: the price can move past the bound before the payment lands. Reduce the amount, split the payment, or accept the 200 bps bound."
+    },
+    {
+      "id": "DEST_MEMO_POLICY",
+      "maps_to": "SEP-29",
+      "status": "PASS",
+      "evidence": "config.memo_required not set"
+    }
+  ],
+  "verdict": "AT_RISK",
+  "quotedAtLedger": 66119373,
+  "validUntil": "2026-12-21T21:25:24.000Z",
+  "pathfyVersion": "0.1.0",
+  "canonicalHash": "75fcb52526e94000fefe2e11b618a8261dc0197edc7e80977945c9ff69446ff6"
+}

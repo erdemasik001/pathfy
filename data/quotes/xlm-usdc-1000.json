@@ -1,0 +1,133 @@
+{
+  "id": "q_f4c3a06fe6168f9a",
+  "network": "mainnet",
+  "mode": "strict_receive",
+  "source": {
+    "account": "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+    "asset": {
+      "type": "native"
+    }
+  },
+  "destination": {
+    "account": "GA2226DVH7XAGTRL7LELZ35V5QEAJDVQZLZOEKEIMXBGHB3CB5FCYYPH",
+    "asset": {
+      "type": "credit_alphanum4",
+      "code": "USDC",
+      "issuer": "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN"
+    }
+  },
+  "destAmount": "1000",
+  "quotedSourceAmount": "9005.9574836",
+  "quotedDestAmount": "1000.0000000",
+  "sendMax": "9028.4723774",
+  "path": [],
+  "slippageBps": 25,
+  "depth": {
+    "thinnestHop": 0,
+    "headroomRatio": 124.4213,
+    "verdict": "DEEP",
+    "measuredAt": "2026-12-21T21:24:30.000Z",
+    "ledger": 66119375
+  },
+  "alternatives": [
+    {
+      "path": [],
+      "sourceAmount": "9005.9574836",
+      "destAmount": "1000.0000000",
+      "depthVerdict": "DEEP",
+      "headroomRatio": 124.4213,
+      "chosen": true
+    }
+  ],
+  "checks": [
+    {
+      "id": "INPUT_VALID",
+      "maps_to": "MALFORMED",
+      "status": "PASS",
+      "evidence": "accounts, assets and amount are well-formed (≤ 7 decimals, > 0)"
+    },
+    {
+      "id": "DEST_EXISTS",
+      "maps_to": "NO_DESTINATION",
+      "status": "PASS",
+      "evidence": "account GA22…YYPH exists"
+    },
+    {
+      "id": "DEST_TRUSTLINE",
+      "maps_to": "NO_TRUST",
+      "status": "PASS",
+      "evidence": "trustline USDC present, limit 922337203685.4775807"
+    },
+    {
+      "id": "DEST_AUTHORIZED",
+      "maps_to": "NOT_AUTHORIZED",
+      "status": "PASS",
+      "evidence": "trustline is_authorized=true"
+    },
+    {
+      "id": "DEST_LINE_CAPACITY",
+      "maps_to": "LINE_FULL",
+      "status": "PASS",
+      "evidence": "room = limit ∞ − balance 0.0001090 − buying_liabilities 0.0000000 = 922337203685.4774717; receiving 1000"
+    },
+    {
+      "id": "SRC_TRUSTLINE",
+      "maps_to": "SRC_NO_TRUST",
+      "status": "PASS",
+      "evidence": "XLM needs no trustline"
+    },
+    {
+      "id": "SRC_AUTHORIZED",
+      "maps_to": "SRC_NOT_AUTHORIZED",
+      "status": "PASS",
+      "evidence": "XLM needs no authorization"
+    },
+    {
+      "id": "SRC_BALANCE",
+      "maps_to": "UNDERFUNDED",
+      "status": "PASS",
+      "evidence": "available = XLM 32122.3643092 − min balance 4.0000000 ((2 + 6 subentries) × 0.5000000) − selling_liabilities 0.0000000 − fee cap 0.0100000 = 32118.3543092; needs 9028.4723774"
+    },
+    {
+      "id": "PATH_EXISTS",
+      "maps_to": "TOO_FEW_OFFERS",
+      "status": "PASS",
+      "evidence": "1 path(s) returned; using XLM → USDC (1 hop), source 9005.9574836 → destination 1000.0000000"
+    },
+    {
+      "id": "ISSUERS_EXIST",
+      "maps_to": "NO_ISSUER",
+      "status": "PASS",
+      "evidence": "1 issuer account(s) exist"
+    },
+    {
+      "id": "NO_SELF_CROSS",
+      "maps_to": "OFFER_CROSS_SELF",
+      "status": "PASS",
+      "evidence": "source has 1 open offer(s), none on the crossing side of any hop"
+    },
+    {
+      "id": "SEND_MAX_BOUND",
+      "maps_to": "OVER_SENDMAX",
+      "status": "PASS",
+      "evidence": "sendMax = 9005.9574836 × (1 + 25 bps) = 9028.4723774 (computed by Pathfy)"
+    },
+    {
+      "id": "PATH_DEPTH",
+      "maps_to": "OVER_SENDMAX",
+      "status": "PASS",
+      "evidence": "thinnest hop 1/1: depth within 2% = 124421 (book 118982, pools 5439) vs need 1000 → headroom 124.4213 (DEEP); slippage 25 bps"
+    },
+    {
+      "id": "DEST_MEMO_POLICY",
+      "maps_to": "SEP-29",
+      "status": "PASS",
+      "evidence": "config.memo_required not set"
+    }
+  ],
+  "verdict": "WILL_SETTLE",
+  "quotedAtLedger": 66119375,
+  "validUntil": "2026-12-21T21:25:30.000Z",
+  "pathfyVersion": "0.1.0",
+  "canonicalHash": "f4c3a06fe6168f9ae098e0da1af01f98f4af6ad7f7b6326e90f47017bffd79af"
+}

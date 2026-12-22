@@ -1,0 +1,135 @@
+{
+  "id": "q_f2796271d5c49b8d",
+  "network": "mainnet",
+  "mode": "strict_receive",
+  "source": {
+    "account": "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+    "asset": {
+      "type": "credit_alphanum4",
+      "code": "USDC",
+      "issuer": "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN"
+    }
+  },
+  "destination": {
+    "account": "GA225PWDXBRDHRSBHYQQ743CNTW3CBJOSIQLNZ3UKBPKSJNREHKVHFD2",
+    "asset": {
+      "type": "credit_alphanum4",
+      "code": "EURC",
+      "issuer": "GDHU6WRG4IEQXM5NZ4BMPKOXHW76MZM4Y2IEMFDVXBSDP6SJY4ITNPP2"
+    }
+  },
+  "destAmount": "1000",
+  "quotedSourceAmount": "1067.4741962",
+  "quotedDestAmount": "1000.0000000",
+  "sendMax": "1070.1428817",
+  "path": [],
+  "slippageBps": 25,
+  "depth": {
+    "thinnestHop": 0,
+    "headroomRatio": 62.6529,
+    "verdict": "DEEP",
+    "measuredAt": "2026-12-21T21:24:28.000Z",
+    "ledger": 66119374
+  },
+  "alternatives": [
+    {
+      "path": [],
+      "sourceAmount": "1067.4741962",
+      "destAmount": "1000.0000000",
+      "depthVerdict": "DEEP",
+      "headroomRatio": 62.6529,
+      "chosen": true
+    }
+  ],
+  "checks": [
+    {
+      "id": "INPUT_VALID",
+      "maps_to": "MALFORMED",
+      "status": "PASS",
+      "evidence": "accounts, assets and amount are well-formed (≤ 7 decimals, > 0)"
+    },
+    {
+      "id": "DEST_EXISTS",
+      "maps_to": "NO_DESTINATION",
+      "status": "PASS",
+      "evidence": "account GA22…HFD2 exists"
+    },
+    {
+      "id": "DEST_TRUSTLINE",
+      "maps_to": "NO_TRUST",
+      "status": "PASS",
+      "evidence": "trustline EURC present, limit 922337203685.4775807"
+    },
+    {
+      "id": "DEST_AUTHORIZED",
+      "maps_to": "NOT_AUTHORIZED",
+      "status": "PASS",
+      "evidence": "trustline is_authorized=true"
+    },
+    {
+      "id": "DEST_LINE_CAPACITY",
+      "maps_to": "LINE_FULL",
+      "status": "PASS",
+      "evidence": "room = limit ∞ − balance 0.0000000 − buying_liabilities 0.0000000 = ∞; receiving 1000"
+    },
+    {
+      "id": "SRC_TRUSTLINE",
+      "maps_to": "SRC_NO_TRUST",
+      "status": "PASS",
+      "evidence": "source is the USDC issuer"
+    },
+    {
+      "id": "SRC_AUTHORIZED",
+      "maps_to": "SRC_NOT_AUTHORIZED",
+      "status": "PASS",
+      "evidence": "source is the issuer"
+    },
+    {
+      "id": "SRC_BALANCE",
+      "maps_to": "UNDERFUNDED",
+      "status": "PASS",
+      "evidence": "source is the issuer (unlimited supply)"
+    },
+    {
+      "id": "PATH_EXISTS",
+      "maps_to": "TOO_FEW_OFFERS",
+      "status": "PASS",
+      "evidence": "1 path(s) returned; using USDC → EURC (1 hop), source 1067.4741962 → destination 1000.0000000"
+    },
+    {
+      "id": "ISSUERS_EXIST",
+      "maps_to": "NO_ISSUER",
+      "status": "PASS",
+      "evidence": "2 issuer account(s) exist"
+    },
+    {
+      "id": "NO_SELF_CROSS",
+      "maps_to": "OFFER_CROSS_SELF",
+      "status": "PASS",
+      "evidence": "source has 1 open offer(s), none on the crossing side of any hop"
+    },
+    {
+      "id": "SEND_MAX_BOUND",
+      "maps_to": "OVER_SENDMAX",
+      "status": "PASS",
+      "evidence": "sendMax = 1067.4741962 × (1 + 25 bps) = 1070.1428817 (computed by Pathfy)"
+    },
+    {
+      "id": "PATH_DEPTH",
+      "maps_to": "OVER_SENDMAX",
+      "status": "PASS",
+      "evidence": "thinnest hop 1/1: depth within 2% = 62653 (book 62644, pools 8.392) vs need 1000 → headroom 62.6529 (DEEP); slippage 25 bps"
+    },
+    {
+      "id": "DEST_MEMO_POLICY",
+      "maps_to": "SEP-29",
+      "status": "PASS",
+      "evidence": "config.memo_required not set"
+    }
+  ],
+  "verdict": "WILL_SETTLE",
+  "quotedAtLedger": 66119374,
+  "validUntil": "2026-12-21T21:25:28.000Z",
+  "pathfyVersion": "0.1.0",
+  "canonicalHash": "f2796271d5c49b8d9474ad09abd4395003f436943d3ed384959ecacf7b0faca1"
+}
