@@ -1,0 +1,165 @@
+{
+  "id": "q_0d69b2760c74a57a",
+  "network": "testnet",
+  "mode": "strict_receive",
+  "source": {
+    "account": "GDIXMD2SFRCY25BEEPXCBN5D3VSBKWXR7B3NQQIJDHBYHC4XCEKMKNWR",
+    "asset": {
+      "type": "native"
+    }
+  },
+  "destination": {
+    "account": "GCUXTFU2ZFAJQER5G7KZJWLLDMPEMABXRRJW76K272FMY5JUFSFKRMWE",
+    "asset": {
+      "type": "credit_alphanum12",
+      "code": "PFUSD",
+      "issuer": "GBJEFVLBWOMT3BFYV67ERFHPIKNJGMDIV5BAC3HMHSN5CTJRV76BHI3H"
+    }
+  },
+  "destAmount": "10",
+  "quotedSourceAmount": "50.6363639",
+  "quotedDestAmount": "10.0000000",
+  "sendMax": "50.8338640",
+  "path": [],
+  "legs": [
+    {
+      "path": [],
+      "destAmount": "4.5454545",
+      "quotedSourceAmount": "22.2727271",
+      "sendMax": "22.3284090",
+      "slippageBps": 25,
+      "depth": {
+        "headroomRatio": 5.5,
+        "verdict": "DEEP"
+      }
+    },
+    {
+      "path": [
+        {
+          "asset": {
+            "type": "credit_alphanum12",
+            "code": "PFEUR",
+            "issuer": "GBJEFVLBWOMT3BFYV67ERFHPIKNJGMDIV5BAC3HMHSN5CTJRV76BHI3H"
+          }
+        }
+      ],
+      "destAmount": "5.4545455",
+      "quotedSourceAmount": "28.3636368",
+      "sendMax": "28.5054550",
+      "slippageBps": 50,
+      "depth": {
+        "headroomRatio": 2.2,
+        "verdict": "ADEQUATE"
+      }
+    }
+  ],
+  "slippageBps": 50,
+  "depth": {
+    "thinnestHop": 1,
+    "headroomRatio": 2.2,
+    "verdict": "ADEQUATE",
+    "measuredAt": "2026-12-21T22:13:04.000Z",
+    "ledger": 6373505
+  },
+  "alternatives": [
+    {
+      "path": [],
+      "sourceAmount": "49.2500000",
+      "destAmount": "10.0000000",
+      "depthVerdict": "ADEQUATE",
+      "headroomRatio": 2.5,
+      "chosen": true
+    }
+  ],
+  "checks": [
+    {
+      "id": "INPUT_VALID",
+      "maps_to": "MALFORMED",
+      "status": "PASS",
+      "evidence": "accounts, assets and amount are well-formed (≤ 7 decimals, > 0)"
+    },
+    {
+      "id": "DEST_EXISTS",
+      "maps_to": "NO_DESTINATION",
+      "status": "PASS",
+      "evidence": "account GCUX…RMWE exists"
+    },
+    {
+      "id": "DEST_TRUSTLINE",
+      "maps_to": "NO_TRUST",
+      "status": "PASS",
+      "evidence": "trustline PFUSD present, limit 922337203685.4775807"
+    },
+    {
+      "id": "DEST_AUTHORIZED",
+      "maps_to": "NOT_AUTHORIZED",
+      "status": "PASS",
+      "evidence": "trustline is_authorized=true"
+    },
+    {
+      "id": "DEST_LINE_CAPACITY",
+      "maps_to": "LINE_FULL",
+      "status": "PASS",
+      "evidence": "room = limit ∞ − balance 0.0000000 − buying_liabilities 0.0000000 = ∞; receiving 10"
+    },
+    {
+      "id": "SRC_TRUSTLINE",
+      "maps_to": "SRC_NO_TRUST",
+      "status": "PASS",
+      "evidence": "XLM needs no trustline"
+    },
+    {
+      "id": "SRC_AUTHORIZED",
+      "maps_to": "SRC_NOT_AUTHORIZED",
+      "status": "PASS",
+      "evidence": "XLM needs no authorization"
+    },
+    {
+      "id": "SRC_BALANCE",
+      "maps_to": "UNDERFUNDED",
+      "status": "PASS",
+      "evidence": "available = XLM 9989.9999300 − min balance 2.0000000 ((2 + 2 subentries) × 0.5000000) − selling_liabilities 0.0000000 − fee cap 0.0100000 = 9987.9899300; needs 50.8438640"
+    },
+    {
+      "id": "PATH_EXISTS",
+      "maps_to": "TOO_FEW_OFFERS",
+      "status": "PASS",
+      "evidence": "1 path(s) returned; using XLM → PFUSD (1 hop), source 49.2500000 → destination 10.0000000"
+    },
+    {
+      "id": "ISSUERS_EXIST",
+      "maps_to": "NO_ISSUER",
+      "status": "PASS",
+      "evidence": "1 issuer account(s) exist"
+    },
+    {
+      "id": "NO_SELF_CROSS",
+      "maps_to": "OFFER_CROSS_SELF",
+      "status": "PASS",
+      "evidence": "split into 2 path payments in one transaction: the full amount through XLM → PFUSD would reach the source's own offer 1401720 at 4.9500000. Leg 1 delivers 4.5454545 through XLM → PFUSD, which its books fill below that price with a 10% margin; leg 2 delivers 5.4545455 through XLM → PFEUR → PFUSD, which shares no hop with leg 1 and has no own offer in reach"
+    },
+    {
+      "id": "SEND_MAX_BOUND",
+      "maps_to": "OVER_SENDMAX",
+      "status": "PASS",
+      "evidence": "leg 1: sendMax = 22.2727271 × (1 + 25 bps) = 22.3284090; leg 2: sendMax = 28.3636368 × (1 + 50 bps) = 28.5054550; total 50.8338640 (computed by Pathfy)"
+    },
+    {
+      "id": "PATH_DEPTH",
+      "maps_to": "OVER_SENDMAX",
+      "status": "PASS",
+      "evidence": "worst leg (2): thinnest hop 2/2: depth within 2% = 12.00 (book 12.00, pools 0.000) vs need 5.455 → headroom 2.2 (ADEQUATE); slippage 50 bps"
+    },
+    {
+      "id": "DEST_MEMO_POLICY",
+      "maps_to": "SEP-29",
+      "status": "PASS",
+      "evidence": "config.memo_required not set"
+    }
+  ],
+  "verdict": "WILL_SETTLE",
+  "quotedAtLedger": 6373505,
+  "validUntil": "2026-12-21T22:14:04.000Z",
+  "pathfyVersion": "0.1.0",
+  "canonicalHash": "0d69b2760c74a57a38eb11b09c7ce1f43cec632f3953d73123beb56be994946a"
+}

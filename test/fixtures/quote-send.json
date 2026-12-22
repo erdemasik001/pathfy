@@ -1,0 +1,133 @@
+{
+  "id": "q_03040e3dc6f2cb83",
+  "network": "testnet",
+  "mode": "strict_send",
+  "source": {
+    "account": "GAXQNMQ3ZEAH5OIVNKDICVVNQLK5QEWXCCJOLZGSF5X3QIPZBBGWPULU",
+    "asset": {
+      "type": "native"
+    }
+  },
+  "destination": {
+    "account": "GBKXMZXTGUKJQ5P45ZT7F7LU6VDJCCHPGCMANRM2LUM4C4RQEJNLHLER",
+    "asset": {
+      "type": "credit_alphanum12",
+      "code": "PFUSD",
+      "issuer": "GATB3HROHIX762OY4CSQ5NZC27X2TPI2J67ARGV3NW4FE7M7UQK4LUJJ"
+    }
+  },
+  "sendAmount": "50",
+  "quotedSourceAmount": "50.0000000",
+  "quotedDestAmount": "10.0000000",
+  "destMin": "9.9750000",
+  "path": [],
+  "slippageBps": 25,
+  "depth": {
+    "thinnestHop": 0,
+    "headroomRatio": 957.5,
+    "verdict": "DEEP",
+    "measuredAt": "2026-12-21T22:13:23.000Z",
+    "ledger": 6373509
+  },
+  "alternatives": [
+    {
+      "path": [],
+      "sourceAmount": "50.0000000",
+      "destAmount": "10.0000000",
+      "depthVerdict": "DEEP",
+      "headroomRatio": 957.5,
+      "chosen": true
+    }
+  ],
+  "checks": [
+    {
+      "id": "INPUT_VALID",
+      "maps_to": "MALFORMED",
+      "status": "PASS",
+      "evidence": "accounts, assets and amount are well-formed (≤ 7 decimals, > 0)"
+    },
+    {
+      "id": "DEST_EXISTS",
+      "maps_to": "NO_DESTINATION",
+      "status": "PASS",
+      "evidence": "account GBKX…HLER exists"
+    },
+    {
+      "id": "DEST_TRUSTLINE",
+      "maps_to": "NO_TRUST",
+      "status": "PASS",
+      "evidence": "trustline PFUSD present, limit 922337203685.4775807"
+    },
+    {
+      "id": "DEST_AUTHORIZED",
+      "maps_to": "NOT_AUTHORIZED",
+      "status": "PASS",
+      "evidence": "trustline is_authorized=true"
+    },
+    {
+      "id": "DEST_LINE_CAPACITY",
+      "maps_to": "LINE_FULL",
+      "status": "PASS",
+      "evidence": "room = limit ∞ − balance 425.0000000 − buying_liabilities 0.0000000 = 922337203260.4775807; receiving 10.0000000"
+    },
+    {
+      "id": "SRC_TRUSTLINE",
+      "maps_to": "SRC_NO_TRUST",
+      "status": "PASS",
+      "evidence": "XLM needs no trustline"
+    },
+    {
+      "id": "SRC_AUTHORIZED",
+      "maps_to": "SRC_NOT_AUTHORIZED",
+      "status": "PASS",
+      "evidence": "XLM needs no authorization"
+    },
+    {
+      "id": "SRC_BALANCE",
+      "maps_to": "UNDERFUNDED",
+      "status": "PASS",
+      "evidence": "available = XLM 7829.9997900 − min balance 1.0000000 ((2 + 0 subentries) × 0.5000000) − selling_liabilities 0.0000000 − fee cap 0.0100000 = 7828.9897900; needs 50"
+    },
+    {
+      "id": "PATH_EXISTS",
+      "maps_to": "TOO_FEW_OFFERS",
+      "status": "PASS",
+      "evidence": "1 path(s) returned; using XLM → PFUSD (1 hop), source 50.0000000 → destination 10.0000000"
+    },
+    {
+      "id": "ISSUERS_EXIST",
+      "maps_to": "NO_ISSUER",
+      "status": "PASS",
+      "evidence": "1 issuer account(s) exist"
+    },
+    {
+      "id": "NO_SELF_CROSS",
+      "maps_to": "OFFER_CROSS_SELF",
+      "status": "PASS",
+      "evidence": "source has 0 open offer(s), none on the crossing side of any hop"
+    },
+    {
+      "id": "DEST_MIN_BOUND",
+      "maps_to": "UNDER_DESTMIN",
+      "status": "PASS",
+      "evidence": "destMin = 10.0000000 × (1 − 25 bps) = 9.9750000 (computed by Pathfy)"
+    },
+    {
+      "id": "PATH_DEPTH",
+      "maps_to": "UNDER_DESTMIN",
+      "status": "PASS",
+      "evidence": "thinnest hop 1/1: depth within 2% = 9575 (book 9575, pools 0.000) vs need 10.00 → headroom 957.5 (DEEP); slippage 25 bps"
+    },
+    {
+      "id": "DEST_MEMO_POLICY",
+      "maps_to": "SEP-29",
+      "status": "PASS",
+      "evidence": "config.memo_required not set"
+    }
+  ],
+  "verdict": "WILL_SETTLE",
+  "quotedAtLedger": 6373509,
+  "validUntil": "2026-12-21T22:14:23.000Z",
+  "pathfyVersion": "0.1.0",
+  "canonicalHash": "03040e3dc6f2cb8306fe2ced4bd8053440aba6fce3f669b093df76e4525f0fc2"
+}

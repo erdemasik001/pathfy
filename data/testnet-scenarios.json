@@ -1,0 +1,85 @@
+{
+  "ranAt": "2026-12-21T20:58:42.686Z",
+  "results": [
+    {
+      "name": "recipient has no trustline",
+      "expect": "NO_TRUST",
+      "payer": "GAXQNMQ3ZEAH5OIVNKDICVVNQLK5QEWXCCJOLZGSF5X3QIPZBBGWPULU",
+      "recipient": "GCMQUQ5SXR4HE5FCYZZQSGDCCBWISCAIRPOHVOXDRDZFDWLKQ5RTUDQ7",
+      "destAsset": "PFUSD",
+      "destAmount": "100",
+      "verdict": "WILL_FAIL",
+      "predicted": [
+        "NO_TRUST"
+      ],
+      "chain": "NO_TRUST",
+      "match": true,
+      "txHash": "d817e0a78c689337ab5e9f6954df61b2fb06a7abe67ed8b4bf050d2bdc236650",
+      "ledger": 6372567
+    },
+    {
+      "name": "recipient trustline limit 10",
+      "expect": "LINE_FULL",
+      "payer": "GAXQNMQ3ZEAH5OIVNKDICVVNQLK5QEWXCCJOLZGSF5X3QIPZBBGWPULU",
+      "recipient": "GBIVXKV3SLBITARIVXAA3WPXNQSOV56B3HZMBNZEZN6VHAWGFOQ3Z4MB",
+      "destAsset": "PFUSD",
+      "destAmount": "100",
+      "verdict": "WILL_FAIL",
+      "predicted": [
+        "LINE_FULL"
+      ],
+      "chain": "LINE_FULL",
+      "match": true,
+      "txHash": "eb115fa6808ce237069244478c71d34921498feee9cac728be2955918bd0a895",
+      "ledger": 6372568
+    },
+    {
+      "name": "payer holds 5 XLM",
+      "expect": "UNDERFUNDED",
+      "payer": "GDA43FV7JI4OETRNYPHX46HT7ZPX2L5KLNBHI3IW6J6YGORAMHO5HEQS",
+      "recipient": "GBKXMZXTGUKJQ5P45ZT7F7LU6VDJCCHPGCMANRM2LUM4C4RQEJNLHLER",
+      "destAsset": "PFUSD",
+      "destAmount": "100",
+      "verdict": "WILL_FAIL",
+      "predicted": [
+        "UNDERFUNDED"
+      ],
+      "chain": "TX:not found (Transaction submission failed. Server responded: 504 Gateway Timeout)",
+      "match": false,
+      "txHash": "33d0dd94cc5d97677788476bbd0c14eaa79a23e9aa2962df6fd995fd32ec6163",
+      "ledger": 6372569
+    },
+    {
+      "name": "asset with no market",
+      "expect": "TOO_FEW_OFFERS",
+      "payer": "GAXQNMQ3ZEAH5OIVNKDICVVNQLK5QEWXCCJOLZGSF5X3QIPZBBGWPULU",
+      "recipient": "GDH4DPHF66TCYDPMMNVCZYANODHHUMWXLQSSRUBEV623KNOGRYHZBH3X",
+      "destAsset": "PFNONE",
+      "destAmount": "10",
+      "verdict": "WILL_FAIL",
+      "predicted": [
+        "TOO_FEW_OFFERS"
+      ],
+      "chain": "TX:not found (Transaction submission failed. Server responded: 504 Gateway Timeout)",
+      "match": false,
+      "txHash": "9bb14dee71c0598dd2e3bfbcec85a78c0b6119923a66c21eec26ccf5ef86ed0e",
+      "ledger": 6372590
+    },
+    {
+      "name": "everything in order",
+      "expect": "SUCCESS",
+      "payer": "GAXQNMQ3ZEAH5OIVNKDICVVNQLK5QEWXCCJOLZGSF5X3QIPZBBGWPULU",
+      "recipient": "GBKXMZXTGUKJQ5P45ZT7F7LU6VDJCCHPGCMANRM2LUM4C4RQEJNLHLER",
+      "destAsset": "PFUSD",
+      "destAmount": "100",
+      "verdict": "WILL_SETTLE",
+      "predicted": [
+        "SUCCESS"
+      ],
+      "chain": "SUCCESS",
+      "match": true,
+      "txHash": "2b7efc9791045cd469b8bfe591ef2d6e85449852605ca089d1ac52f925737d1f",
+      "ledger": 6372612
+    }
+  ]
+}

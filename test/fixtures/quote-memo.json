@@ -1,0 +1,137 @@
+{
+  "id": "q_fce12801ecc0ee0c",
+  "network": "testnet",
+  "mode": "strict_receive",
+  "source": {
+    "account": "GAXQNMQ3ZEAH5OIVNKDICVVNQLK5QEWXCCJOLZGSF5X3QIPZBBGWPULU",
+    "asset": {
+      "type": "native"
+    }
+  },
+  "destination": {
+    "account": "GCKRMYDEETFE2KPMUGUPTONQGM6F6B625YONMJR2PXUQ4SMDRC5HT6P3",
+    "asset": {
+      "type": "credit_alphanum12",
+      "code": "PFUSD",
+      "issuer": "GATB3HROHIX762OY4CSQ5NZC27X2TPI2J67ARGV3NW4FE7M7UQK4LUJJ"
+    }
+  },
+  "destAmount": "20",
+  "quotedSourceAmount": "100.0000000",
+  "quotedDestAmount": "20.0000000",
+  "sendMax": "100.2500000",
+  "path": [],
+  "memo": {
+    "type": "id",
+    "value": "4242"
+  },
+  "slippageBps": 25,
+  "depth": {
+    "thinnestHop": 0,
+    "headroomRatio": 478.25,
+    "verdict": "DEEP",
+    "measuredAt": "2026-12-21T22:18:19.000Z",
+    "ledger": 6373568
+  },
+  "alternatives": [
+    {
+      "path": [],
+      "sourceAmount": "100.0000000",
+      "destAmount": "20.0000000",
+      "depthVerdict": "DEEP",
+      "headroomRatio": 478.25,
+      "chosen": true
+    }
+  ],
+  "checks": [
+    {
+      "id": "INPUT_VALID",
+      "maps_to": "MALFORMED",
+      "status": "PASS",
+      "evidence": "accounts, assets and amount are well-formed (≤ 7 decimals, > 0)"
+    },
+    {
+      "id": "DEST_EXISTS",
+      "maps_to": "NO_DESTINATION",
+      "status": "PASS",
+      "evidence": "account GCKR…T6P3 exists"
+    },
+    {
+      "id": "DEST_TRUSTLINE",
+      "maps_to": "NO_TRUST",
+      "status": "PASS",
+      "evidence": "trustline PFUSD present, limit 922337203685.4775807"
+    },
+    {
+      "id": "DEST_AUTHORIZED",
+      "maps_to": "NOT_AUTHORIZED",
+      "status": "PASS",
+      "evidence": "trustline is_authorized=true"
+    },
+    {
+      "id": "DEST_LINE_CAPACITY",
+      "maps_to": "LINE_FULL",
+      "status": "PASS",
+      "evidence": "room = limit ∞ − balance 0.0000000 − buying_liabilities 0.0000000 = ∞; receiving 20"
+    },
+    {
+      "id": "SRC_TRUSTLINE",
+      "maps_to": "SRC_NO_TRUST",
+      "status": "PASS",
+      "evidence": "XLM needs no trustline"
+    },
+    {
+      "id": "SRC_AUTHORIZED",
+      "maps_to": "SRC_NOT_AUTHORIZED",
+      "status": "PASS",
+      "evidence": "XLM needs no authorization"
+    },
+    {
+      "id": "SRC_BALANCE",
+      "maps_to": "UNDERFUNDED",
+      "status": "PASS",
+      "evidence": "available = XLM 7769.9997500 − min balance 1.0000000 ((2 + 0 subentries) × 0.5000000) − selling_liabilities 0.0000000 − fee cap 0.0100000 = 7768.9897500; needs 100.2500000"
+    },
+    {
+      "id": "PATH_EXISTS",
+      "maps_to": "TOO_FEW_OFFERS",
+      "status": "PASS",
+      "evidence": "1 path(s) returned; using XLM → PFUSD (1 hop), source 100.0000000 → destination 20.0000000"
+    },
+    {
+      "id": "ISSUERS_EXIST",
+      "maps_to": "NO_ISSUER",
+      "status": "PASS",
+      "evidence": "1 issuer account(s) exist"
+    },
+    {
+      "id": "NO_SELF_CROSS",
+      "maps_to": "OFFER_CROSS_SELF",
+      "status": "PASS",
+      "evidence": "source has 0 open offer(s), none on the crossing side of any hop"
+    },
+    {
+      "id": "SEND_MAX_BOUND",
+      "maps_to": "OVER_SENDMAX",
+      "status": "PASS",
+      "evidence": "sendMax = 100.0000000 × (1 + 25 bps) = 100.2500000 (computed by Pathfy)"
+    },
+    {
+      "id": "PATH_DEPTH",
+      "maps_to": "OVER_SENDMAX",
+      "status": "PASS",
+      "evidence": "thinnest hop 1/1: depth within 2% = 9565 (book 9565, pools 0.000) vs need 20.00 → headroom 478.25 (DEEP); slippage 25 bps"
+    },
+    {
+      "id": "DEST_MEMO_POLICY",
+      "maps_to": "SEP-29",
+      "status": "PASS",
+      "evidence": "config.memo_required = 1; the caller supplied MEMO_ID 4242 for the recipient. The transaction carries this memo instead of MEMO_HASH, so the quote is bound to it by Pathfy's record (every other field must match), not by the memo."
+    }
+  ],
+  "verdict": "WILL_SETTLE",
+  "quotedAtLedger": 6373568,
+  "validUntil": "2026-12-21T22:19:19.000Z",
+  "pathfyVersion": "0.1.0",
+  "canonicalHash": "fce12801ecc0ee0c7c5d2b8b47de3ee901a58482e28517e5a60f3c54db5e635c"
+}
