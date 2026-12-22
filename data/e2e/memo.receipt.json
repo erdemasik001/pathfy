@@ -1,0 +1,48 @@
+{
+  "quoteId": "q_fce12801ecc0ee0c",
+  "quoteHash": "fce12801ecc0ee0c7c5d2b8b47de3ee901a58482e28517e5a60f3c54db5e635c",
+  "txHash": "b18ef9f09b646a11c2dced74e422a2cb92e45bd19cd6a303dc27531f1dbda8cc",
+  "ledger": 6373569,
+  "successful": true,
+  "resultCode": "PATH_PAYMENT_STRICT_RECEIVE_SUCCESS",
+  "actualSourceAmount": "100.0000000",
+  "actualDestAmount": "20.0000000",
+  "actualPath": [],
+  "fills": [
+    {
+      "venue": "order_book",
+      "id": "1400621",
+      "seller": "GA7I5VVTCVKQP4WK7SBAKACZ2FDFUHZBKHGUPTPGEL4UB5E4RMBEFEOS",
+      "paid": {
+        "asset": {
+          "type": "native"
+        },
+        "amount": "100.0000000"
+      },
+      "received": {
+        "asset": {
+          "type": "credit_alphanum12",
+          "code": "PFUSD",
+          "issuer": "GATB3HROHIX762OY4CSQ5NZC27X2TPI2J67ARGV3NW4FE7M7UQK4LUJJ"
+        },
+        "amount": "20.0000000"
+      }
+    }
+  ],
+  "binding": "QUOTE_RECORD",
+  "memoHashMatches": false,
+  "memoMatches": true,
+  "quoteHashValid": true,
+  "txMatchesQuote": true,
+  "mismatches": [],
+  "withinQuotedBounds": true,
+  "deviationBps": 0,
+  "feeCharged": "0.0000100",
+  "settledAt": "2026-12-21T22:18:22Z",
+  "explanation": {
+    "code": "PATH_PAYMENT_STRICT_RECEIVE_SUCCESS",
+    "title": "Settled",
+    "cause": "The payment was delivered.",
+    "remedy": "Nothing to do."
+  }
+}

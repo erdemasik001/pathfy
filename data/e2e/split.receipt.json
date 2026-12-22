@@ -1,0 +1,108 @@
+{
+  "quoteId": "q_0d69b2760c74a57a",
+  "quoteHash": "0d69b2760c74a57a38eb11b09c7ce1f43cec632f3953d73123beb56be994946a",
+  "txHash": "156a6b5e95430bffcfa752cd17c63b39e77cf9b25ac3f9e769c7ba8f53809bde",
+  "ledger": 6373506,
+  "successful": true,
+  "resultCode": "PATH_PAYMENT_STRICT_RECEIVE_SUCCESS",
+  "actualSourceAmount": "50.6363639",
+  "actualDestAmount": "10.0000000",
+  "actualPath": [],
+  "fills": [
+    {
+      "venue": "order_book",
+      "id": "1401716",
+      "seller": "GDB7ZVZBLE4ESMIZ53JQQQ3WHG3E3ZQCP6YR2GZCJQUYJCZHANQX6UGK",
+      "paid": {
+        "asset": {
+          "type": "native"
+        },
+        "amount": "22.2727271"
+      },
+      "received": {
+        "asset": {
+          "type": "credit_alphanum12",
+          "code": "PFUSD",
+          "issuer": "GBJEFVLBWOMT3BFYV67ERFHPIKNJGMDIV5BAC3HMHSN5CTJRV76BHI3H"
+        },
+        "amount": "4.5454545"
+      }
+    },
+    {
+      "venue": "order_book",
+      "id": "1401718",
+      "seller": "GDB7ZVZBLE4ESMIZ53JQQQ3WHG3E3ZQCP6YR2GZCJQUYJCZHANQX6UGK",
+      "paid": {
+        "asset": {
+          "type": "native"
+        },
+        "amount": "28.3636368"
+      },
+      "received": {
+        "asset": {
+          "type": "credit_alphanum12",
+          "code": "PFEUR",
+          "issuer": "GBJEFVLBWOMT3BFYV67ERFHPIKNJGMDIV5BAC3HMHSN5CTJRV76BHI3H"
+        },
+        "amount": "7.0909092"
+      }
+    },
+    {
+      "venue": "order_book",
+      "id": "1401719",
+      "seller": "GDB7ZVZBLE4ESMIZ53JQQQ3WHG3E3ZQCP6YR2GZCJQUYJCZHANQX6UGK",
+      "paid": {
+        "asset": {
+          "type": "credit_alphanum12",
+          "code": "PFEUR",
+          "issuer": "GBJEFVLBWOMT3BFYV67ERFHPIKNJGMDIV5BAC3HMHSN5CTJRV76BHI3H"
+        },
+        "amount": "7.0909092"
+      },
+      "received": {
+        "asset": {
+          "type": "credit_alphanum12",
+          "code": "PFUSD",
+          "issuer": "GBJEFVLBWOMT3BFYV67ERFHPIKNJGMDIV5BAC3HMHSN5CTJRV76BHI3H"
+        },
+        "amount": "5.4545455"
+      }
+    }
+  ],
+  "legs": [
+    {
+      "path": [],
+      "paid": "22.2727271",
+      "delivered": "4.5454545",
+      "withinBound": true
+    },
+    {
+      "path": [
+        {
+          "asset": {
+            "type": "credit_alphanum12",
+            "code": "PFEUR",
+            "issuer": "GBJEFVLBWOMT3BFYV67ERFHPIKNJGMDIV5BAC3HMHSN5CTJRV76BHI3H"
+          }
+        }
+      ],
+      "paid": "28.3636368",
+      "delivered": "5.4545455",
+      "withinBound": true
+    }
+  ],
+  "memoHashMatches": true,
+  "quoteHashValid": true,
+  "txMatchesQuote": true,
+  "mismatches": [],
+  "withinQuotedBounds": true,
+  "deviationBps": 0,
+  "feeCharged": "0.0000200",
+  "settledAt": "2026-12-21T22:13:07Z",
+  "explanation": {
+    "code": "PATH_PAYMENT_STRICT_RECEIVE_SUCCESS",
+    "title": "Settled",
+    "cause": "The payment was delivered.",
+    "remedy": "Nothing to do."
+  }
+}

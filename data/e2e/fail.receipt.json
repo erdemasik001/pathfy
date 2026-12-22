@@ -1,0 +1,27 @@
+{
+  "quoteId": "q_3b0c0bb81fb30bd1",
+  "quoteHash": "3b0c0bb81fb30bd133afdc58a5380675d4630b981ba502baaa45292de14b8c2d",
+  "txHash": "4ea8245ef3093df14fe2f17ff5a0aaedbf054ad47f75a6a19bc3a86462ee4db0",
+  "ledger": 6372554,
+  "successful": false,
+  "resultCode": "PATH_PAYMENT_STRICT_RECEIVE_NO_TRUST",
+  "actualSourceAmount": "0.0000000",
+  "actualDestAmount": "0.0000000",
+  "actualPath": [],
+  "fills": [],
+  "memoHashMatches": true,
+  "quoteHashValid": true,
+  "txMatchesQuote": true,
+  "mismatches": [],
+  "withinQuotedBounds": false,
+  "deviationBps": null,
+  "feeCharged": "0.0000100",
+  "settledAt": "2026-12-21T20:53:47Z",
+  "explanation": {
+    "code": "PATH_PAYMENT_STRICT_RECEIVE_NO_TRUST",
+    "title": "Recipient has no trustline for the asset",
+    "cause": "The recipient never opened a trustline for the asset being delivered, so it cannot hold it.",
+    "remedy": "The recipient must add a trustline (ChangeTrust) for the destination asset, then the payment can be retried.",
+    "preventedBy": "DEST_TRUSTLINE"
+  }
+}

@@ -1,0 +1,46 @@
+[
+  {
+    "quoteId": "q_c487f9e890d39a6f",
+    "checkedAt": "2026-12-21T22:15:14.210Z",
+    "ledger": 6373531,
+    "quotedAtLedger": 6373531,
+    "secondsLeft": 60,
+    "status": "HOLDS",
+    "message": "The quoted bound still holds against the current ledger.",
+    "legs": [
+      {
+        "path": [],
+        "quoted": "50.0000000",
+        "current": "50.0000000",
+        "priceSource": "horizon",
+        "bound": "50.1250000",
+        "allowanceUsed": 0,
+        "headroomRatio": 10,
+        "depthVerdict": "DEEP",
+        "status": "HOLDS"
+      }
+    ]
+  },
+  {
+    "quoteId": "q_c487f9e890d39a6f",
+    "checkedAt": "2026-12-21T22:15:23.903Z",
+    "ledger": 6373533,
+    "quotedAtLedger": 6373531,
+    "secondsLeft": 51,
+    "status": "BREACHED",
+    "message": "The price has moved past the bound: the payment would fail with OVER_SENDMAX. Re-quote before signing.",
+    "legs": [
+      {
+        "path": [],
+        "quoted": "50.0000000",
+        "current": "53.0000000",
+        "priceSource": "horizon",
+        "bound": "50.1250000",
+        "allowanceUsed": 24,
+        "headroomRatio": 100,
+        "depthVerdict": "DEEP",
+        "status": "BREACHED"
+      }
+    ]
+  }
+]
